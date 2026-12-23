@@ -4,7 +4,7 @@ All notable changes to this project are documented here. Dates are in Asia/Shang
 
 ## [0.9.0] — 2026-12-23 — Rail Surgeon & Mod Contracts (initial public source release)
 
-**Release label:** `v0.9.0` (proposed; the bridge `/ping` version is `0.9.0`, assembly informational version in the reviewed build is `0.4.0+a14c8be…`). **Final reviewed build:** `CS2MCP.dll` `D0F81E225C8386112C247ECCA5ED18EB394DE41A9C5023CB4E29E0F51C83BF4D` (1,859,072 B) / `CS2MCP.pdb` `0CD70E03…18A6`, game `1.7.0f1 (1452.d68f) [6384.36357]` Windows/Steam. No commit, tag or push was made by the release-documentation task; see [docs/OPEN-SOURCE-RELEASE-CHECKLIST.md](docs/OPEN-SOURCE-RELEASE-CHECKLIST.md) for captain-only steps and hash caveats if rebuilding after commit.
+**Release label:** `v0.9.0` (the bridge `/ping` version is `0.9.0`; assembly informational version in the reviewed build is `0.4.0+a14c8be…`). **Final reviewed build:** `CS2MCP.dll` `D0F81E225C8386112C247ECCA5ED18EB394DE41A9C5023CB4E29E0F51C83BF4D` (1,859,072 B) / `CS2MCP.pdb` `0CD70E03…18A6`, game `1.7.0f1 (1452.d68f) [6384.36357]` Windows/Steam. The reviewed bytes are a historical build snapshot; this source-only release was published from a fresh single-root-commit history as recorded in [docs/OPEN-SOURCE-RELEASE-CHECKLIST.md](docs/OPEN-SOURCE-RELEASE-CHECKLIST.md). Rebuild hashes and reproduction caveats are recorded there.
 
 ### Added
 
@@ -22,7 +22,7 @@ All notable changes to this project are documented here. Dates are in Asia/Shang
   - New [README.md](README.md) first-screen positioning, verified/unverified boundaries, install/build/quick start, configuration, security model, compatibility and license.
   - New [docs/API-REFERENCE.md](docs/API-REFERENCE.md): read-only vs write routes, `dryRun`/`confirm`/`nativeValidated` notes, complete 110-case route index by method gate.
   - New [docs/MOD-ADAPTER-CONTRACTS.md](docs/MOD-ADAPTER-CONTRACTS.md): manifest schema, four status semantics, TTE/Fiscal checks, phase-1 limits, update/re-certification procedure.
-  - New [docs/evidence/](docs/evidence/README.md): working-tree public copies of our verification reports (t8/t9/t11/t13/t14/t18/t19/t20/t21/t25/t26) plus [independent review summaries](docs/evidence/INDEPENDENT-REVIEWS.md). These copies were redacted in t27 after the t24 audit (personal paths, save IDs/names, private city name, account-directory metadata); independent re-audit t28 is pending and git-history cleanup (B2) is still required before public release.
+  - New [docs/evidence/](docs/evidence/README.md): working-tree public copies of our verification reports (t8/t9/t11/t13/t14/t18/t19/t20/t21/t25/t26) plus [independent review summaries](docs/evidence/INDEPENDENT-REVIEWS.md). These copies were redacted in t27 after the t24 audit (personal paths, save IDs/names, private city name, account-directory metadata); independent re-audit t28 later passed; the public repository is a fresh one-root-commit snapshot built only from those audited files.
   - New [docs/OPEN-SOURCE-RELEASE-CHECKLIST.md](docs/OPEN-SOURCE-RELEASE-CHECKLIST.md): hashes, evidence, license/NOTICE, hygiene audit and GitHub release steps.
   - Updated [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): explicit no-redistribution notes for TTE (no license detected), Fiscal Overhaul (license not audited), Auto Bus Lines (All Rights Reserved), other surveyed Mods and Apache-2.0 CS2MCP fork terms.
 
@@ -33,8 +33,8 @@ All notable changes to this project are documented here. Dates are in Asia/Shang
   - `undo` now defaults to preview (`dryRun=true`, `confirm=false`); real undo needs `dryRun=false&confirm=true`; missing confirm returns 400 `CONFIRM_REQUIRED` before journal lookup/stale checks/writes.
   - Stale detection strengthened: NodeGeometry nine fields (±1e-3 m), Elevation (±1e-4 m), incident-edge Aggregated presence/aggregate entity identity, in addition to node/city/edges/curve checks. Mismatch → 409 `UNDO_STALE` with reasons and zero writes.
 - **Documentation redaction and correction (t27, after the t24 audit; supersedes the earlier t23 hygiene claims)**
-  - The t23 statement that all personal identifiers had been cleared was **inaccurate**: t24 found remaining SteamID64 account-directory metadata (5 occurrences/5 files in `docs/evidence/`), private save names (26 occurrences/10 files) and the private custom city name (20 occurrences/8 tracked docs). t27 replaced those with stable placeholders (`<steam-user>`, `<private-save>`, `<private-city>`, `<user-home>`, `<workspace>`, `<repo>`, `<external-evidence>`, `<redacted-save-id>`), and updated the related headers/notices. **This worktree repair awaits independent t28 re-audit; no "hygiene PASS/all clear" claim is made here.**
-  - Removed the single verbatim TTE decompiled code excerpt from `analysis/tte/TTE-INTEGRATION-REPORT.md` in the worktree and replaced it with a behavioural description. The old excerpt and earlier personal paths still exist in prior git history (t24 B2); a clean-history/orphan snapshot rewrite is required before public release — do not publish the existing history as-is.
+  - The t23 statement that all personal identifiers had been cleared was **inaccurate**: t24 found remaining SteamID64 account-directory metadata (5 occurrences/5 files in `docs/evidence/`), private save names (26 occurrences/10 files) and the private custom city name (20 occurrences/8 tracked docs). t27 replaced those with stable placeholders (`<steam-user>`, `<private-save>`, `<private-city>`, `<user-home>`, `<workspace>`, `<repo>`, `<external-evidence>`, `<redacted-save-id>`), and updated the related headers/notices. **Independent t28 re-audit later passed this repaired worktree; the public repository was then built from those audited files as a fresh single-root-commit history.**
+  - Removed the single verbatim TTE decompiled code excerpt from `analysis/tte/TTE-INTEGRATION-REPORT.md` in the worktree and replaced it with a behavioural description. The old excerpt and earlier personal paths remain only in the separately archived private history (t24 B2); they are not reachable from this new single-root-commit public repository.
   - `.gitignore` and CI docs checks expanded; see checklist for details.
 
 ### Fixed
@@ -71,7 +71,7 @@ All notable changes to this project are documented here. Dates are in Asia/Shang
 
 ### Verification evidence
 
-Working-tree public report copies in this repository (redacted in t27 after t24 audit; awaiting t28 independent re-audit; raw bundles not included; git history still requires the separately authorized B2 cleanup):
+Public report copies in this clean-history repository (redacted in t27 after the t24 audit; independently passed t28; raw bundles and old private history not included):
 
 - Rail / census / hardening: [t8](docs/evidence/RAIL-SURGEON-T8-CENSUS.md) · [t9](docs/evidence/RAIL-SURGEON-T9-VERIFY.md) · [t11](docs/evidence/RAIL-SURGEON-T11-HARDENING.md) · [t13](docs/evidence/RAIL-SURGEON-T13-POWER-PRECHECK.md) · [t14](docs/evidence/RAIL-SURGEON-T14-POWER-HARDENING-VERIFY.md) · [t18](docs/evidence/RAIL-SURGEON-T18-FIX-F1.md) · [t19](docs/evidence/RAIL-SURGEON-T19-F1-REVERIFY.md)
 - Mod contracts: [t20](docs/evidence/RAIL-SURGEON-T20-MOD-CONTRACTS.md) · [t21 (G1 finding)](docs/evidence/MOD-CONTRACTS-T21-VERIFY.md) · [t25 fix](docs/evidence/RAIL-SURGEON-T25-FIX-G1.md) · [t26 retest](docs/evidence/MOD-CONTRACTS-T26-G1-RETEST.md)

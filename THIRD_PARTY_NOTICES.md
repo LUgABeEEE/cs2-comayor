@@ -70,21 +70,18 @@ user's locally installed Mods; they do not grant any license to third-party code
 - No third-party decompiled source, Mod DLL/PDB, settings dumps or copied code snippets are
   part of the **current release-candidate worktree** (the single verbatim TTE excerpt in
   `analysis/tte/TTE-INTEGRATION-REPORT.md` was replaced with a behavioural description).
-  **Git-history caveat (t24 B2):** the old excerpt and earlier personal paths still exist in
-  prior commits and are not removed by working-tree edits. Do not publish the existing git
-  history as-is; the separately authorized clean-history/orphan-snapshot step must run first.
-  See [docs/OPEN-SOURCE-RELEASE-CHECKLIST.md](docs/OPEN-SOURCE-RELEASE-CHECKLIST.md).
+  **History boundary (t24 B2 remediation):** the old excerpt and earlier personal paths remain only in the separately archived private repository. The public repository is a new single-root-commit snapshot created from the independently audited clean files; those old commits are not reachable here. See [docs/OPEN-SOURCE-RELEASE-CHECKLIST.md](docs/OPEN-SOURCE-RELEASE-CHECKLIST.md).
 
 ## Evidence reports
 
 Reports under [`docs/evidence/`](docs/evidence/README.md), [`analysis/`](analysis/) and
 [`evidence/`](evidence/) are our own engineering notes/verification records. Where they
 name third-party types, fields or hashes, that is factual interoperability observation, not
-a redistribution of third-party source or a claim of ownership. Working-tree public copies
-under `docs/evidence/` were redacted in t27 after the t24 audit (personal workspace paths,
+a redistribution of third-party source or a claim of ownership. Public copies under `docs/evidence/` were redacted in t27 after the t24 audit (personal workspace paths,
 save IDs/names, private custom city name and account-directory metadata; technical results
-and hashes unchanged). This repair awaits independent t28 re-audit; it does not clean the
-existing git history, which still requires the B2 clean-history step before public release.
+and hashes unchanged) and independently passed t28. This public repository contains only
+a new single-root-commit snapshot of those audited files; the old private history is archived
+separately and is not distributed here.
 
 ## Other tools
 

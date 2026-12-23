@@ -17,7 +17,7 @@
 
 The last independently reviewed snapshot is the **t26 final build**: `CS2MCP.dll` **`D0F81E225C8386112C247ECCA5ED18EB394DE41A9C5023CB4E29E0F51C83BF4D`** (1,859,072 B; PDB `0CD70E03…18A6`). The t22 reviewer bound its verdict to those bytes and the live game at PID 35232, paused at frame 10406234. t21 had one blocker (G1, a wrong Fiscal type name in the manifest); t25 fixed only that manifest, and t26 re-verified the fixed build. If you rebuild after committing, the assembly informational version and DLL hash may differ from this reviewed snapshot: re-run the checks before claiming the same hash.
 
-> **Documentation privacy status (t27, after the t24 audit).** The worktree documentation and public evidence copies were redacted in t27 for the private identifiers found by t24 (SteamID64 account-directory metadata, private save names, private custom city names and personal paths). This cleanup awaits independent re-audit (t28) and is **not** a claim that everything is already cleared. The existing git history still contains earlier unredacted snapshots and a removed third-party excerpt (t24 B2): **do not publish the existing history as-is**. The captain must first perform the separately authorized history rewrite / clean orphan snapshot step in [docs/OPEN-SOURCE-RELEASE-CHECKLIST.md](docs/OPEN-SOURCE-RELEASE-CHECKLIST.md).
+> **Documentation privacy status (final, after independent t28 re-audit).** t27 redacted the remaining private identifiers found by t24 (SteamID64 account-directory metadata, private save names, private custom city names and personal paths) with stable placeholders. Independent t28 re-audit then passed the cleaned worktree. This public repository was created as a new single-root-commit snapshot from those audited files only: old private commits and the removed third-party excerpt are not reachable here and remain only in the separately archived private repository.
 
 ### Verified and usable now (on 1.7.0f1 only)
 
@@ -78,7 +78,7 @@ There are three layers:
 | `docs/API-REFERENCE.md` | Read/write API overview, method gates, dryRun/confirm/nativeValidated notes, full route index |
 | `docs/MOD-ADAPTER-CONTRACTS.md` | Versioned Mod manifest schema, status semantics, current TTE/Fiscal diagnostics, phase-1 limits |
 | `docs/evidence/` | Public copies of independent verification reports and the verification timeline |
-| `docs/OPEN-SOURCE-RELEASE-CHECKLIST.md` | Release gate: hashes, hygiene audit, license/NOTICE, evidence, pending captain-only commit/tag/push steps |
+| `docs/OPEN-SOURCE-RELEASE-CHECKLIST.md` | Final release record: reviewed hashes, t28 hygiene audit, license/NOTICE, evidence, clean-history publication steps and caveats |
 | `CHANGELOG.md` | Initial release notes and evidence links |
 | `docs/PLAYBOOK.md` | **Operator briefing:** hard rules, command cheat-sheets, flows, recovery checklists |
 | `docs/BENCHMARK-UPGRADE.md` | Capability benchmark against upstream stacks + verified route table + helper design contract |
@@ -301,7 +301,7 @@ The manifest is embedded read-only in the built bridge DLL (`CS2MCP.mod-adapter-
 ## Documentation, evidence & release index
 
 - [CHANGELOG.md](CHANGELOG.md) — initial public release notes and evidence links
-- [docs/OPEN-SOURCE-RELEASE-CHECKLIST.md](docs/OPEN-SOURCE-RELEASE-CHECKLIST.md) — release gate, hygiene/license audit, captain-only commit/tag/publish steps
+- [docs/OPEN-SOURCE-RELEASE-CHECKLIST.md](docs/OPEN-SOURCE-RELEASE-CHECKLIST.md) — final release record: verified hashes, t28 hygiene/license audit, clean-history publication and rebuild caveats
 - [docs/API-REFERENCE.md](docs/API-REFERENCE.md) — API by read/write, dryRun/confirm and nativeValidated notes
 - [docs/MOD-ADAPTER-CONTRACTS.md](docs/MOD-ADAPTER-CONTRACTS.md) — versioned Mod contract documentation
 - [docs/evidence/README.md](docs/evidence/README.md) — evidence timeline and per-report status (t8 → t26) with reviewer verdicts
