@@ -1,0 +1,250 @@
+helpers E2E harness: python 3.13.9 on nt; temp root: system temp (ephemeral, removed on exit)
+helpers dir: <repo>\helpers
+
+=== RS-01 rs01_schema_rejects_before_any_request ===
+[PASS] RS-01a: invalid params key -> exit 2 (want 2)
+[PASS] RS-01b: zero HTTP requests reached the bridge (saw 0)
+[PASS] RS-01c: no status.json / no lock / no events written for a rejected queue
+[PASS] RS-01d: stderr names the offending key
+
+=== RS-02 rs02_dry_run_plan_only_ping_state ===
+[PASS] RS-02a: dry-run exit 0 with JSON plan
+[PASS] RS-02b: plan schema cs2-helpers/plan-v1, dry_run true, 2 steps mapped to POST paths
+[PASS] RS-02c: only GET /ping + GET /state were read (saw [('GET', '/ping'), ('GET', '/state')])
+[PASS] RS-02d: dry-run created no workdir / no status / no lock
+
+=== RS-03 rs03_full_happy_path ===
+[PASS] RS-03a: exit 0 (want 0); stderr tail: 23:48:17 [run.end] all steps completed (10 completed, queue length 10)
+[PASS] RS-03b: stdout JSON equals status.json; schema/state/counts complete=10 failed=0 unverified=0
+[PASS] RS-03c: POST sequence matches the 10 steps exactly (got ['/build/road/connect', '/build/zone', '/city/tiles/buy', '/build/toggle', '/build/place', '/build/demolish', '/build/place/roadside', '/build/grid', '/sim/run', '/game/save'])
+[PASS] RS-03d: every POST has an empty body and the expected query parameters
+[PASS] RS-03e: grid/sim success recorded (job_final grid done, sim paused_at_target, save_confirmed)
+[PASS] RS-03f: events.jsonl: every line valid JSON with ts/run_id/tool/event; run.start/preflight/step.start/step.end/run.end present
+[PASS] RS-03g: run.log has 27 timestamped lines
+[PASS] RS-03h: queue.pos == '10' (got '10')
+[PASS] RS-03i: GET /city/overview was read at least once per step (>=10)
+[PASS] RS-03j: no *.tmp files left; .lock released; no STOP file
+[PASS] RS-03k: CS2MCP_TOKEN sent as X-CS2MCP-Token on every non-/ping request and never on /ping
+[PASS] RS-03l: token value never appears in stdout/stderr/status/events/log
+[PASS] RS-03m: no Origin/Referer header was sent
+[PASS] RS-03n: write routes touched are exactly the 10 expected ones (also no /game/load /sim/control /ui/popups/dismiss) (got ['/build/demolish', '/build/grid', '/build/place', '/build/place/roadside', '/build/road/connect', '/build/toggle', '/build/zone', '/city/tiles/buy', '/game/save', '/sim/run'])
+
+=== RS-04 rs04_reserve_precheck_and_resume ===
+[PASS] RS-04a: money 200000 < reserve 250000 -> exit 5 (want 5), state paused_for_reserve, zero POSTs
+[PASS] RS-04b: status.cash money=200000 reserve=250000 floor_ok=false; cursor.next_index=0; counts all zero
+[PASS] RS-04c: queue.pos stays '0'; events include cash.pause + run.end; only GETs were ping/state/overview
+[PASS] RS-04d: after money rises to 400000, plain rerun resumes from index 0 -> exit 0, complete=2, POSTs tile.buy+road.connect
+[PASS] RS-04e: --cash-reserve alias honoured: exit 5 (want 5) with no POST after the alias run
+
+=== RS-05 rs05_tile_money_after_below_reserve ===
+[PASS] RS-05a: tile.buy accepted with moneyAfter 240000 < reserve -> completes that step then pauses before next: exit 5 (want 5), state paused_for_reserve
+[PASS] RS-05b: only POST is /city/tiles/buy; the following road step was never sent; cursor.next_index=1; queue.pos='1'
+[PASS] RS-05c: status.cash records moneyAfter 240000 with floor_ok=false
+
+=== RS-06 rs06_busy_wait_retries_same_request ===
+[PASS] RS-06a: busy 409 -> poll tools -> retry -> success: exit 0 (want 0), state done, complete=1
+[PASS] RS-06b: same write sent twice with identical query; tools status polled twice (saw 2 POSTs, 2 status GETs)
+[PASS] RS-06c: events record busy.wait, waiting_busy, step.retry_busy, then step.end complete
+[PASS] RS-06d: status.blocked cleared at end, no 'Busy' leftover in status.json
+
+=== RS-07 rs07_busy_timeout_then_plain_resume ===
+[PASS] RS-07a: busy beyond timeout -> exit 4 (want 4), state blocked, blocked.kind tool_busy, complete=0, cursor 0, queue.pos '0'
+[PASS] RS-07b: bounded wait: 0.73s wall for 0.5s busy timeout; POST not hammered (1 POSTs, 9 polls)
+[PASS] RS-07c: plain rerun after tool_busy resumes from cursor 0 and completes: exit 0, complete=1, total POSTs now 2
+[PASS] RS-07d: --busy-timeout-s 0 -> exit 4 (want 4) tool_busy with a single POST and zero /build/tools/status polls
+
+=== RS-08 rs08_long_road_split_success ===
+[PASS] RS-08a: 400 m road rejected -> split into 3 sub-segments -> exit 0, state done, complete=1 failed=0, detail split:3
+[PASS] RS-08b: POSTs: 1 rejected parent + 3 sub-segments = 4 (got 4)
+[PASS] RS-08c: sub-segment lengths [133.333, 133.334, 133.333] m are all <= 150 m and cover 0 -> 400 contiguously
+[PASS] RS-08d: sub-segments keep prefab/snap/e1/e2/force and drop cx/cz
+[PASS] RS-08e: last_result.substeps lists 3 complete records; events have step.split(parts=3) and step ids long1.s1..s3
+[PASS] RS-08f: parent is counted once and cursor advances to 1
+
+=== RS-09 rs09_partial_split_and_short_cases ===
+[PASS] RS-09a: partial split: exit 6 (want 6), counts at end complete=1 (the short step later) failed=1, event step.end for long2 is outcome=split detail=2/4
+[PASS] RS-09b: stop at first rejected sub-segment: 4 posts for the long road (parent+3, no s4), sub-step outcomes ['complete', 'complete', 'failed']
+[PASS] RS-09c: non-critical partial split advances cursor; following short step executed once and succeeded (queue.pos='2', counts={'complete': 1, 'exists': 0, 'skipped': 0, 'failed': 1, 'unverified': 0})
+[PASS] RS-09d: critical road partial split aborts at once: exit 6 (want 6), cursor.next_index=1, second step never sent; POST count 2 (parent + 1 rejected sub-segment)
+[PASS] RS-09e: no split when split_on_fail=false or when length == 150: each step sent once, both rejected as validation -> exit 6 (want 6), failed=2, complete=0, POSTs=2
+
+=== RS-10 rs10_uncertain_variants ===
+[PASS] RS-10a: 503 on POST /build/zone -> exit 4 (want 4), state blocked, blocked.kind outcome_uncertain, last_result.outcome unverified, unverified=1, POST /build/zone sent once, road never sent
+[PASS] RS-10b: cursor.next_index=0, queue.pos '0', last_result.http_status=503
+[PASS] RS-10c: plain rerun is refused: exit 4 (want 4), zero new HTTP requests (0), status.json unchanged
+[PASS] RS-10d: --from 1 skips the uncertain step: exit 0, complete=1, only road.connect added (total POSTs 2)
+[PASS] RS-10e: explicit --from 0 replays the uncertain step and completes both: exit 0, complete=2, POSTs total 4
+[PASS] RS-10f-drop: drop on POST /city/tiles/buy -> exit 4 (want 4), blocked outcome_uncertain, last_result.outcome unverified, detail outcome_uncertain, POST sent once
+[PASS] RS-10g-drop: plain rerun after drop refused with exit 4 and zero additional POSTs
+[PASS] RS-10f-malformed: malformed on POST /build/toggle -> exit 4 (want 4), blocked outcome_uncertain, last_result.outcome unverified, detail outcome_uncertain, POST sent once
+[PASS] RS-10g-malformed: plain rerun after malformed refused with exit 4 and zero additional POSTs
+
+=== RS-11 rs11_queue_changed_and_crash_resume ===
+[PASS] RS-11a: baseline run completes: exit 0
+[PASS] RS-11b: changed queue without --from -> exit 2 (want 2), zero new requests (0), previous status.json untouched
+[PASS] RS-11c: changed queue with explicit --from 1 runs only the new step: exit 0, complete=1, POSTs +1, queue.changed warn event emitted
+[PASS] RS-11d: crafted crash-in-flight (state=running, in_flight_index=1) -> plain rerun refused exit 4 (want 4) with zero requests, message names the in-flight step
+[PASS] RS-11e: explicit --from 1 then executes r2: exit 0, one POST (total now 3)
+
+=== RS-12 rs12_stop_and_locks ===
+[PASS] RS-12a: pre-existing STOP file -> exit 7 (want 7), state cancelled, zero POSTs, cursor.next_index=0, queue.pos '0'
+[PASS] RS-12b: events stop.requested -> run.cancel -> run.end(cancelled); no step/request was started (last_result null, no POST)
+[PASS] RS-12c: after removing STOP, plain rerun resumes from 0 and completes: exit 0, one POST
+[PASS] RS-12d: STOP during busy wait: observed waiting_busy=True; process exit 7 (want 7), state cancelled, last_result.detail stop_during_busy_wait, only the initial POST was sent (1)
+[PASS] RS-12e: no stray helper process remains (poll returned), .lock released
+[PASS] RS-12f: STOP during sim.run poll: polling observed=True; exit 7 (want 7), state cancelled, detail sim_cancelled, cancel POST sent once, last_result.sim.end_frame recorded
+[PASS] RS-12g: CTRL_BREAK_EVENT during busy wait: observed=True; exit 7 (want 7), state cancelled, detail stop_during_busy_wait
+
+=== RS-13 rs13_lock_held_and_stale_takeover ===
+[PASS] RS-13a: live lock held -> exit 4 (want 4), zero HTTP requests, blocked.kind lock_held in JSON, owner's status.json and .lock untouched
+[PASS] RS-13b: stale lock (dead pid 8844) taken over: exit 0, complete=1, lock.stale_taken emitted, .lock released afterwards
+[PASS] RS-13c: second real writer while first is running -> exit 4 (want 4) lock-held, no extra POST (0 new), first stopped cleanly (exit 7)
+
+=== RS-14 rs14_split_cash_precheck_read_failure_resume ===
+[PASS] RS-14a: GET /city/overview 500 before sub-segment 2/2 -> exit 4 (want 4 BLOCKED, not 1 INTERNAL), state blocked, blocked.kind read_failure, no internal.error event
+[PASS] RS-14b: only parent (rejected) + sub-segment 1 were POSTed (2 POSTs, sub-segment 2 never sent); counts unverified=0 failed=0 complete=0; last_result outcome=pending detail=split_cash_precheck_failed substeps=[long3.s1 complete] split_progress 1/2
+[PASS] RS-14c: cursor.next_index=0, queue.pos='0', partial_split persisted (ok=1, total=2); events step.precheck_failed + step.end(pending) + blocked(read_failure) + run.end(exit 4)
+[PASS] RS-14d: plain rerun resumes at sub-segment 2 only: exit 0 (want 0), state done, complete=1 failed=0; exactly 1 new POST with x1=150 -> x2=300 (parent 0->300 and s1 0->150 NOT re-sent)
+[PASS] RS-14e: resume evidence: split.resume_available(already_complete=1,total=2) + step.split(resumed_from=2, already_complete=1) + sub-step long3.s2 complete; final detail split:2 with 2 substeps; partial_split cleared
+[PASS] RS-14f: total POSTs across both runs = 3 (rejected parent + s1 + s2), each done sub-segment sent exactly once (x2 list ['300', '150', '300'])
+
+=== SS-01 ss01_sim_success_and_summary ===
+[PASS] SS-01a: sim.py success: exit 0 (want 0), state done, reason paused_at_target, complete=1, POSTs=[('/sim/run', {'hours': '0.1', 'speed': '4.0'})]
+[PASS] SS-01b: summary in status.json: end_frame 1100, POP/MONEY/HAPPY/UNEMP/DEMAND/WATER/POWER/BUDGET/ALERTS
+[PASS] SS-01c: human stdout contains POP/MONEY/HAPPY/UNEMP, DEMAND, WATER/POWER, BUDGET, ALERTS lines
+[PASS] SS-01d: only GETs used besides the single POST (GET paths ['/city/budget', '/city/demand', '/city/labor', '/city/notifications', '/city/overview', '/city/services', '/ping', '/state'])
+[PASS] SS-01e: events run.start/preflight/sim.start/sim.end/run.end present
+
+=== SS-02 ss02_cash_floor_cancels_exit5 ===
+[PASS] SS-02a: cash 100000 < floor 250000 -> exit 5 (want 5), state paused_for_reserve, reason cash_floor, complete=0, summary skipped
+[PASS] SS-02b: POST sequence start then cancel=true (got [{'hours': '0.5', 'speed': '4.0'}, {'cancel': 'true'}]); status.cash floor_ok=false; events cash.pause + blocked-free run.end
+[PASS] SS-02c: stdout JSON equals status.json; last_result money_before 100000
+[PASS] SS-02d: --cash-floor 0 disables the floor: low money run completes: exit 0, state done, one POST only
+
+=== SS-03 ss03_popup_blocks_and_cancels ===
+[PASS] SS-03a: forcedPause=popup during poll -> exit 4 (want 4), state blocked, blocked.kind popup, reason popup; cancel POST sent once
+[PASS] SS-03b: dismissPopups is NOT silently forwarded (absent from start POST); popup event emitted
+
+=== SS-04 ss04_timeout_cancels ===
+[PASS] SS-04a: timeout -> cancel -> exit 4 (want 4), state blocked, blocked.kind sim_timeout, two POSTs (start, cancel), wall 0.63s < 8s
+
+=== SS-05 ss05_stop_file_during_poll ===
+[PASS] SS-05a: STOP file during sim poll: polling observed=True; exit 7 (want 7), state cancelled, reason stop_requested, cancel POST sent once
+
+=== SS-06 ss06_uncertain_start ===
+[PASS] SS-06a: 503 on POST /sim/run -> exit 4 (want 4), state blocked, kind outcome_uncertain, unverified=1, exactly one POST (no retry, no cancel)
+[PASS] SS-06b: reason outcome_uncertain; message tells operator the simulation may be running
+
+=== SS-07 ss07_usage_errors_zero_requests ===
+[PASS] SS-07a: out-of-range --hours/--speed rejected with exit 2 and zero HTTP requests ([('hours', '0', 2), ('hours', '97', 2), ('speed', '0.4', 2), ('speed', '9', 2)])
+
+=== MS-01 ms01_mapscan_readonly_outputs ===
+[PASS] MS-01a: mapscan exit 0 (want 0) and ZERO POST requests (POSTs=0)
+[PASS] MS-01b: stdout JSON ok=true schema cs2-helpers/map-v1; grid 4x4; ascii rows exactly the independently expected map
+[PASS] MS-01c: outputs written under <workdir>/map only: map.json, ascii.txt, raw/*.json (18 raw files)
+[PASS] MS-01d: ascii.txt is the bare grid identical to map.json ascii rows; map.json extent cols=rows=4 cell 200
+[PASS] MS-01e: no lock file / status.json / events.jsonl created in workdir (mapscan takes no writer lock)
+[PASS] MS-01f: terrain read used resolution=16, road graph sampled, all requests are GET
+[PASS] MS-01g: water-flow caveat printed in map.json/README-level warning? summary records type only; warning-free run
+[PASS] MS-02a: mapscan without --workdir or --out -> exit 2 (want 2) and zero requests
+[PASS] MS-02b: mapscan --terrain-res 8 rejected with exit 2 (want 2)
+
+=== DS-01 ds01_district_offline_then_runsteps_dry_and_apply ===
+[PASS] DS-01a: district offline plan exit 0 (want 0) with zero HTTP requests (saw 0)
+[PASS] DS-01b: outputs <workdir>/plan/steps.json + district.json written; 6 road.connect steps for a 2x2 grid (3 E-W + 3 N-S lines of 300 m), plan road_length_m 1800
+[PASS] DS-01c: steps schema keys are only id/action/params/note; plan schema cs2-helpers/district-v1 dry_run true
+[PASS] DS-01d: generated steps accepted by runsteps --dry-run: exit 0, plan-v1 with 6 POST /build/road/connect entries, only ping+state read
+[PASS] DS-01e: the same generated queue executes end-to-end against the fake bridge: exit 0, complete=6, exactly 6 POST /build/road/connect (new posts 6)
+[PASS] DS-02a: --zone-ratios without --zone-types -> exit 2 (want 2) and zero requests (0)
+[PASS] DS-02b: gridplan.py --help exit 0, shows prog gridplan and key flags
+
+=== GR-01 gr01_dry_run_default_zero_posts ===
+[PASS] GR-01a: grow with no --apply is DRY-RUN: exit 0 (want 0), state done, JSON dry_run=true / apply=false; POST requests = 0
+[PASS] GR-01b: round file rounds/round-0001.json written: schema grow-round-v1, dry_run true, state done, gates present
+[PASS] GR-01c: dry-run plan enumerates planned services/zones/tiles actions without sending anything (planned phases=['services', 'tiles', 'zones']; actions=5)
+[PASS] GR-01d: recommendations include utilities(add_pump)/services(clinic,post)/imports? at least pump + mail/healthcare mapped
+[PASS] GR-01e: all 24 requests were GETs from the read-only snapshot/profile set
+[PASS] GR-01f: stdout JSON equals final status.json; tool_specific.phase finished
+
+=== GR-02 gr02_dry_run_gate_reports_would_pause ===
+[PASS] GR-02a: dry-run with money 100000 < reserve 250000: exit 0 (want 0), state done, zero POSTs
+[PASS] GR-02b: round records would_pause_reserve=true, would_stop='reserve', gate cash.ok=false, a planned gate stop action; status.cash floor_ok=false
+
+=== GR-03 gr03_apply_reserve_gate_blocks_all_writes ===
+[PASS] GR-03a: --apply with money below reserve -> exit 5 (want 5), state paused_for_reserve, zero POSTs (saw 0)
+[PASS] GR-03b: round dry_run=false / apply=true, gates.cash.ok=false, actions empty, detail cash_below_reserve
+
+=== GR-04 gr04_apply_popup_dismiss_once_then_blocked ===
+[PASS] GR-04a: --apply popup forced: exactly one POST /ui/popups/dismiss (POSTs=['/ui/popups/dismiss']); re-check still blocked -> exit 4 (want 4), state blocked, blocked.kind popup
+[PASS] GR-04b: round.popup blocking/dismissed/still_blocking recorded; dismiss action ok; no other write attempted
+
+=== GR-05 gr05_apply_import_gate_blocks_discretionary_growth ===
+[PASS] GR-05a: import fees 50000 > default --max-import-fees 0 -> exit 4 (want 4), state blocked, blocked.kind import_fees, zero POSTs (saw 0)
+[PASS] GR-05b: gate imports ok=false import_total=50000; reduce_imports recommendation present; no zoning/tiles executed
+
+=== GR-06 gr06_apply_only_zones_free_cells ===
+[PASS] GR-06a: --apply healthy snapshot, no utility needs, profile zones resolved: exit 0 (want 0), state done, POSTs=['/build/zone']
+[PASS] GR-06b: single zone op uses only the 16 free cells [1000..1024]+pad 4 (rect 996,996..1028,1028 -> 'Res Med', overwrite=false): params={'zone': 'Res Med', 'x1': '996', 'z1': '996', 'x2': '1028', 'z2': '1028', 'overwrite': 'false'}
+[PASS] GR-06b2: the planned zone rectangle covers exactly the 16 free cells and none of the zoned/occupied cells (1000..1024 box; occupied cells at -500/-492/-508/-600 excluded)
+[PASS] GR-06c: round.zones executed ok=1 failed=0 ops=1 rects_planned=1; tiles skipped; counts.complete=1; no save/tile POST
+
+=== GR-07 gr07_apply_light_mode_tiles ===
+[PASS] GR-07a: --mode light --apply: only tile purchase written: exit 0, state done, POSTs=[('/city/tiles/buy', {'tiles': '1:1;3:1'})]
+[PASS] GR-07b: tiles nearest adjacent to owned centroid bought in one batch; moneyAfter checked against reserve; round tiles bought=2 cost=30000 moneyAfter=2970000
+[PASS] GR-07c: action record tile.buy ok=true; no zoning/service action phases in light mode
+
+=== GR-08 gr08_apply_uncertain_zone_blocks_without_retry ===
+[PASS] GR-08a: 503 on POST /build/zone -> exit 4 (want 4), state blocked, blocked.kind outcome_uncertain, POST sent exactly once (no retry)
+[PASS] GR-08b: round state blocked kind outcome_uncertain, started but not marked executed; blocked event emitted
+
+=== GR-09 gr09_cli_validation_probes ===
+[PASS] GR-09a: --apply --dry-run are mutually exclusive -> exit 2 (want 2), zero requests
+[note] grow --zone-max-fields 0 accepted
+
+=== GR-10 gr10_zone_max_fields_zero_unlimited ===
+[PASS] GR-10a: grow --help documents --zone-max-fields range 0-10000 and 0 = unlimited
+[PASS] GR-10b: --zone-max-fields 0 accepted (exit 0), recorded in status.params.zone_max_fields=0; dry-run zero POST (0); on a 12-bin fixture fields_considered=12 rects_planned=12
+[PASS] GR-10c: default 10 still caps the plan on the same fixture: fields_considered=10 rects_planned=10 (exit 0)
+[PASS] GR-10d: out-of-range --zone-max-fields 10001 / -1 rejected with exit 2 and zero requests (got 2/2, requests 0)
+
+=== GR-11 gr11_zone_max_ops_hard_cap_in_recursion ===
+[PASS] GR-11a: --apply --zone-max-ops 3 with recursive validation rejections: exactly 3 POST /build/zone (got 3; old code sent 5), ops recorded 3, split_parents=1
+[PASS] GR-11b: cap outcome recorded honestly: truncated=True, partial=1, ok=0, failed=0, warning zone_max_ops_reached present, exit 0, state done
+[PASS] GR-11c: zones action counts record partial=1 ops=3; grow.zones event says stopped at --zone-max-ops 3; help text says enforced inside quadrant recursion
+[PASS] GR-11d: cap 5 exactly fits parent + 4 quadrants: 5 POSTs, ops=5, failed=1, truncated=False, exit 6 (want 6: rectangle failed)
+
+=== AP-01 ap01_dry_run_default_no_side_effects ===
+[PASS] AP-01a: autopilot with no --apply is DRY-RUN: exit 0 (want 0), state done, dry_run/apply flags true/false, POST requests = 0
+[PASS] AP-01b: two grow rounds ran as dry-runs and two build chunks were only planned: grow_rounds_done=2, planned_chunks=[{'round': 1, 'pos': 0, 'size': 3}, {'round': 2, 'pos': 0, 'size': 3}]
+[PASS] AP-01c: grow round evidence written as rounds/auto-r1.json & auto-r2.json with dry_run true, apply false; no checkpoint save
+[PASS] AP-01d: dry-run leaves queue.json byte-identical and creates no queue.pos / tiles_done.json / build/ / checkpoint/
+[PASS] AP-01e: stdout JSON equals status.json; no POST path touched
+
+=== AP-02 ap02_apply_runs_chunks_and_advances_cursor ===
+[PASS] AP-02a: --apply round 1: exit 0 (want 0), state done; exactly the first chunk (2 steps) executed: POSTs=[('/build/road/connect', '0'), ('/build/road/connect', '200')]
+[PASS] AP-02b: queue.pos advanced from structured cursor to '2'; no round-1 grow/save/tiles writes; build/status.json state done complete=2
+[PASS] AP-02c: autopilot status: build_steps_done=2 chunks_done=1 counts.complete=2 last_chunk pos=0 consumed=2 exit 0; queue_pos/queue_total reported
+[PASS] AP-02d: second invocation resumes at queue.pos=2 and executes only q3: exit 0, new POSTs=[('/build/road/connect', '400')], queue.pos='3'
+
+=== AP-03 ap03_validation_and_add_subcommand ===
+[PASS] AP-03a: --max-rounds 0 without --apply rejected: exit 2 (want 2), zero requests (0)
+[PASS] AP-03b: autopilot add appends validated params-only steps (2 normalized steps in queue.json), no queue.pos created, zero bridge requests (0)
+[PASS] AP-03c: autopilot add with duplicate id rejected: exit 2 (want 2), queue.json unchanged
+
+=== AP-04 ap04_uncertain_chunk_plain_rerun_refused_and_explicit_replay ===
+[PASS] AP-04a: first run: 503 on the only build step -> exit 4 (want 4), state blocked, blocked.kind outcome_uncertain, 1 POST, queue.pos stays '0'
+[PASS] AP-04b: plain rerun after outcome_uncertain is refused: exit 4 (want 4), state blocked, blocked.kind outcome_uncertain, ZERO new HTTP requests (saw 0), total POST still 1, queue.pos '0'
+[PASS] AP-04c: refusal recorded: uncertain_gate.refused=True replay_allowed=False pending.kind=outcome_uncertain; no chunk ran (last_chunk=None, chunks_done=0); message names --allow-uncertain-replay; events autopilot.uncertain_refused + run.end
+[PASS] AP-04d: explicit --allow-uncertain-replay replays deliberately: exit 0 (want 0), POST total 2 (was 1), queue.pos '1', state done; last_chunk.replayed_uncertain=True
+[PASS] AP-04e: replay is flagged: gate replay_allowed=True replayed=True refused=False; events uncertain_replay_allowed + uncertain_replay + build.result(replayed_uncertain=true, message [REPLAY ...])
+[PASS] AP-04f: after successful replay the pending state is cleared: plain rerun exit 0, state done, no new POST (2), queue.pos '1', uncertain_gate absent
+
+=== AP-05 ap05_unreadable_and_inflight_build_status_fail_closed ===
+[PASS] AP-05a: unreadable build/status.json fails closed: exit 4 (want 4), zero requests, blocked.kind outcome_uncertain, gate.pending.kind=unreadable_build_status
+[PASS] AP-05b: crafted build/status.json state=running in_flight_index=0 fails closed: exit 4 (want 4), zero requests, gate.pending.kind=interrupted_in_flight
+[PASS] AP-05d: dry-run with pending uncertain build state: exit 0 (want 0), state done, gate refused=False replay_allowed=False replayed=False pending.kind=interrupted_in_flight, warning uncertain_build_pending + event autopilot.uncertain_pending, zero POST, build/status.json untouched
+[PASS] AP-05c: explicit --allow-uncertain-replay proceeds after interrupted-in-flight state: exit 0, one POST, queue.pos '1', gate replayed=True, event autopilot.uncertain_replay present
+
+================ SUMMARY ================
+checks: 165 total, 165 passed, 0 failed
+observations: 0

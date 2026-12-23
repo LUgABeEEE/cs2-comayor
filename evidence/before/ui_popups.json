@@ -1,0 +1,1 @@
+{"blockingPopupsEnabled":true,"autoDismissDuringRuns":false,"pendingMilestonePopup":null,"pendingSignaturePopups":0,"forcedPause":null,"note":"a blocking popup forces the simulation to speed 0 every frame; dismiss it with /ui/popups/dismiss or stop them with /ui/popups/set?blocking=false (milestone rewards are granted either way)"}

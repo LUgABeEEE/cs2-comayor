@@ -1,0 +1,64 @@
+{
+  "schema": "cs2mcp/mod-adapter-manifest-v1",
+  "manifestVersion": "1.0.0",
+  "generatedAt": "2026-12-23T14:07:37+08:00",
+  "status": "READONLY_CONTRACT_PHASE1_NO_ENFORCEMENT",
+  "bridgeBaseline": {"version":"0.9.0","assemblyVersion":"0.4.0.0","informationalVersion":"0.4.0+a14c8beec843a7216e44615c22fb2dfb96911980","testedAt":"2026-12-23T14:07:37+08:00"},
+  "gameVersion": {"testedFull":"1.7.0f1 (1452.d68f) [6384.36357]","short":"1.7.0f1","versionPart":"1452.d68f","build":"6384.36357","matchMode":"exact","evidence":["Logs/TrafficToolEssentials.log 2026-12-23 13:53:47 [MATH] MATH-BOOT gameVersion=1.7.0f1 (1452.d68f) [6384.36357]","Logs/FiscalOverhaul.Mod.log 2026-12-23 13:53:47 TaxEngine: game version '1.7.0f1' (known: True)","%LocalLow%/version 1.7.0f1 (1452.d68f) [6384.36357]"]},
+  "fingerprintAlgorithm": {"id":"cs2mcp-capfp-1","encoding":"utf-8","lineSeparator":"\n","sort":"ordinal-ascending","dedupe":true,"digest":"sha256-lowercase-hex","lineForms":["type:<Type.FullName>","member:<DeclaringType.FullName>::<MemberName>|<MemberKind>|<Static|Instance>|<ReturnType.FullName>|<paramTypeFullNames>","const:<DeclaringType.FullName>::<FieldName>|<value>"]},
+  "identityPolicy": {"versionMatch":"exact-string","sha256":"exact-bytes","requireModVersionExact":true,"requireAssemblyVersionExact":true,"requireInformationalVersionExact":true,"requireAssemblyContract":true,"requireCapabilityFingerprint":true,"requireGameVersion":true,"requireTestedVerification":true,"allowPrefixOrRange":false,"forceAllowed":false,"allowUnverifiedReadsDefault":true},
+  "adapters": [
+    {
+      "key":"tte","displayName":"Traffic Tool Essentials","decision":"install_and_adapt_runtime_reflection_only","implemented":true,"enabledByDefault":true,
+      "license":{"spdx":null,"status":"no_license_detected","evidence":"GitHub API license=null; no LICENSE/COPYING/NOTICE in repo (t16)","policy":"runtime-reflection-only; no source copy/fork/redistribution; local operational backup only"},
+      "testedMods":[{
+        "id":"C2VM.TrafficToolEssentials","name":"Traffic Tool Essentials","modVersion":"4.2.0",
+        "assemblyName":"C2VM.TrafficToolEssentials","assemblyVersion":"4.2.0.0","informationalVersion":"4.2.0","fileVersion":"4.2.0.0","productVersion":"4.2.0",
+        "bytes":3969024,"sha256":"61477c5a6256d96dae0e54cce0d46f29edb46a5aa5c2071b43102f9c249b3f07",
+        "sourcePathCandidates":["%LocalLow%/.cache/Mods/pdx_mods/*/C2VM.TrafficToolEssentials.dll","%LocalLow%/Mods/*/C2VM.TrafficToolEssentials.dll"],
+        "observedAtCapture":{"resolvedPath":"%LocalLow%/.cache/Mods/pdx_mods/125342_22/C2VM.TrafficToolEssentials.dll","cacheFolder":"125342_22","mtimeUtc":"2026-12-22T10:19:50Z"},
+        "updatePolicy":"pdx-auto-update-possible-never-assume-pinned",
+        "assemblyContract":{"requiredTypes":["C2VM.TrafficToolEssentials.Mod","C2VM.TrafficToolEssentials.Components.CustomTrafficLights","C2VM.TrafficToolEssentials.Components.CustomPhaseData","C2VM.TrafficToolEssentials.Systems.TrafficLightSystems.Initialisation.PatchedTrafficLightInitializationSystem","C2VM.TrafficToolEssentials.Systems.TrafficLightSystems.Simulation.SyncGroupSystem"]},
+        "capabilityFingerprint":{"algorithm":"cs2mcp-capfp-1","contractVersion":"tte-4.2.0-v1","requiredSurface":["Mod.m_World","Mod.m_InformationalVersion","CustomTrafficLights","CustomPhaseData.m_MinimumDuration","CustomPhaseData.m_MaximumDuration","CustomTrafficLights.m_Pattern","CustomTrafficLights.m_DynamicPhaseMode","CustomTrafficLights.m_SyncGroupId","SyncGroupSystem.UpdateGroupBaseCycle"],"expectedDigest":null,"digestStatus":"pending_capture_T16-P0-01"}
+      }],
+      "dependencies":[{
+        "name":"C2VM.CommonLibraries.LaneSystem","assemblyName":"C2VM.CommonLibraries.LaneSystem","version":"0.0.17","assemblyVersion":"0.0.17.0","informationalVersion":"0.0.17","fileVersion":"0.0.17.0","productVersion":"0.0.17","bytes":11264,"sha256":"f5d6445656509f413e80f5ff15fdc0371ce9364aad1bb94500964cf25298d9d4","sourcePathCandidates":["%LocalLow%/.cache/Mods/pdx_mods/*/C2VM.CommonLibraries.LaneSystem.dll"],"required":true
+      }],
+      "testedGameVersion":"1.7.0f1 (1452.d68f) [6384.36357]",
+      "endpoints":{"read":[{"method":"GET","path":"/tte/status"},{"method":"GET","path":"/tte/diagnostics"},{"method":"GET","path":"/tte/intersections"},{"method":"GET","path":"/tte/intersection"},{"method":"GET","path":"/tte/inspect"}],"write":[{"method":"POST","path":"/tte/phases/set"},{"method":"POST","path":"/tte/pattern/set"},{"method":"POST","path":"/tte/customize"},{"method":"POST","path":"/tte/rollback"}]},
+      "capabilities":["read_status","read_intersections","read_intersection","diagnostics","preview_phases","preview_pattern","write_phases_existing_customized_only","write_pattern_existing_customized_only","experimental_customize","rollback"],
+      "fallback":{"degradeTo":"native-core","nativeCoreRoutes":["/rail/*","/power/grid","/tram/census","/bus/census","/seaport/census"]},
+      "verification":{"status":"pending","testedAt":null,"verifiedBy":null,"evidence":[],"requiredChecks":["sha256","modVersion","assemblyVersion","informationalVersion","dependencies","gameVersion","assemblyContract","capabilityFingerprint","readEndpoints","writeDryRun","singleWriteRollback","zeroResidue"]}
+    },
+    {
+      "key":"fiscal","displayName":"Fiscal Overhaul","decision":"install_and_adapt_runtime_reflection_only","implemented":true,"enabledByDefault":true,
+      "license":{"spdx":null,"status":"not_audited_in_t16","evidence":"license review required","policy":"runtime-reflection-only pending license review; no redistribution"},
+      "testedMods":[{
+        "id":"FiscalOverhaul","name":"Fiscal Overhaul: Economy and UI","modVersion":"1.3.3","assemblyName":"FiscalOverhaul","assemblyVersion":"1.0.0.0","informationalVersion":"1.0.0+cc34c96a1fc2037718527c7fb3c026640f818761","fileVersion":"1.0.0.0","productVersion":"1.0.0+cc34c96a1fc2037718527c7fb3c026640f818761",
+        "bytes":209920,"sha256":"ae9884b6e8cb2b0e55f4785b8536cec5c19dff4ad40b5d67bf1edd1203346ead",
+        "sourcePathCandidates":["%LocalLow%/.cache/Mods/pdx_mods/*/FiscalOverhaul.dll","%LocalLow%/Mods/*/FiscalOverhaul.dll"],
+        "observedAtCapture":{"resolvedPath":"%LocalLow%/.cache/Mods/pdx_mods/166297_9/FiscalOverhaul.dll","cacheFolder":"166297_9","mtimeUtc":"2026-12-22T10:22:49Z","modJsonPresent":false},
+        "updatePolicy":"pdx-auto-update-possible-never-assume-pinned",
+        "assemblyContract":{"requiredTypes":["FiscalOverhaul.TaxRatesSystem","FiscalOverhaul.TaxEngineSystem","FiscalOverhaul.DistrictBudgetSystem","FiscalOverhaul.ServiceUpkeepSystem","FiscalOverhaul.DistrictServiceBudgetSystem","FiscalOverhaul.DensityTaxState","FiscalOverhaul.TaxRateResolver","FiscalOverhaul.Logic.TaxRateModel","FiscalOverhaul.Logic.TaxRateTable","FiscalOverhaul.Logic.TaxLimits"]},
+        "capabilityFingerprint":{"algorithm":"cs2mcp-capfp-1","contractVersion":"fiscal-1.3.3-v1","requiredSurface":["TaxRatesSystem","TaxEngineSystem","DistrictBudgetSystem","ServiceUpkeepSystem","DistrictServiceBudgetSystem","DensityTaxState","TaxRateResolver","TaxRateModel","TaxRateTable","TaxLimits"],"expectedDigest":null,"digestStatus":"pending_capture_T16-P0-01"}
+      }],
+      "dependencies":[],
+      "testedGameVersion":"1.7.0f1 (1452.d68f) [6384.36357]",
+      "endpoints":{"read":[{"method":"GET","path":"/fiscal/status"},{"method":"GET","path":"/fiscal/summary"},{"method":"GET","path":"/fiscal/tax-rates"},{"method":"GET","path":"/fiscal/district"},{"method":"GET","path":"/fiscal/service-budgets"},{"method":"GET","path":"/fiscal/history"}],"write":[{"method":"POST","path":"/fiscal/district-tax/set"},{"method":"POST","path":"/fiscal/district-tax/clear"},{"method":"POST","path":"/fiscal/district-tax/restore"},{"method":"POST","path":"/fiscal/district-service-budget/set"},{"method":"POST","path":"/fiscal/district-service-budget/restore"}]},
+      "capabilities":["read_status","read_summary","read_tax_rates","read_district","read_service_budgets","read_history","write_district_tax_set_clear_restore","write_district_service_budget_set_restore"],
+      "fallback":{"degradeTo":"native-core","nativeCoreRoutes":["/rail/*","/power/grid","/city/road-graph","/city/utility-topology"]},
+      "verification":{"status":"pending","testedAt":null,"verifiedBy":null,"evidence":[],"requiredChecks":["sha256","modVersion","assemblyVersion","informationalVersion","gameVersion","assemblyContract","capabilityFingerprint","readEndpoints","writeDryRun","singleWriteRollback","zeroResidue"]}
+    },
+    {"key":"roadBuilder","displayName":"Road Builder","decision":"deferred_reinstall_verify_then_evaluate_template_asset_adapter","implemented":false,"enabledByDefault":false,"license":{"spdx":"MIT","evidence":"t16 GitHub API","policy":"NOTICE/attribution if template asset adapter ever enabled; no redistribution of unverified binaries"},"testedMods":[],"dependencies":[],"endpoints":{"read":[],"write":[]},"capabilities":[],"status":"disabled","reasonCode":"ADAPTER_DISABLED","fallback":{"degradeTo":"native-core","nativeCoreRoutes":["/build/road","/build/road/connect","/build/net/replace"]},"verification":{"status":"not_started"}},
+    {"key":"advancedLineTool","displayName":"Advanced Line Tool","decision":"deferred_manual_only","implemented":false,"enabledByDefault":false,"license":{"spdx":"Apache-2.0"},"testedMods":[],"dependencies":[],"endpoints":{"read":[],"write":[]},"capabilities":[],"status":"disabled","reasonCode":"ADAPTER_DISABLED","verification":{"status":"not_started"}},
+    {"key":"treeController","displayName":"Tree Controller","decision":"deferred_manual_only","implemented":false,"enabledByDefault":false,"license":{"spdx":"MIT"},"testedMods":[],"dependencies":[],"endpoints":{"read":[],"write":[]},"capabilities":[],"status":"disabled","reasonCode":"ADAPTER_DISABLED","verification":{"status":"not_started"}}
+  ],
+  "nonAdapterRegistry":[
+    {"id":"MoveIt","decision":"self_developed_native_for_rail_single_node; mod manual GUI","installedToday":true,"version":"0.5.16.0","sha256":"88d86ce1a305c373457638c09eb8bc487a583fc96a53056b3abf86d3e8748ab0","license":"MIT"},
+    {"id":"Anarchy","decision":"manual_only","installedToday":true,"version":"1.8.1.0","sha256":"2591d7fd41a3a87d5f3138879c30eb7ecb363717d1845c77fba3e8efcd75e184","license":"MIT"},
+    {"id":"BetterBulldozer","decision":"manual_only","installedToday":true,"version":"1.3.19.0","sha256":"651a96f468851627b300519a89182001d0e7908dec635ae4545ea8f553cdc238","license":"MIT"},
+    {"id":"AutoBusLines","decision":"manual_only_no_redistribution_no_derivative","installedToday":true,"version":"2.1.7","assemblyVersion":"1.0.0.0","sha256":"5bd17d3337cc53f14559d129bc9d9296735812ad4dffe642d5286ef880834e3d","license":"All Rights Reserved"},
+    {"id":"TimeWeatherAnarchy","decision":"deferred_not_in_scope","installedToday":false,"license":"Apache-2.0"},
+    {"id":"ExtraLandscapingTools","decision":"rejected_current_variant","installedToday":false,"license":null}
+  ]
+}

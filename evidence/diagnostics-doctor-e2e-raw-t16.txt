@@ -1,0 +1,72 @@
+doctor E2E harness: python 3.13.9 on nt; temp root: system temp (ephemeral)
+helpers dir: <repo>\helpers
+
+=== D-01 d01_healthy_all_green_schema_files ===
+[PASS] D-01a: healthy fixture: exit 0 (want 0), pure JSON stdout == diagnose.json, schema/tool/mode/read_only correct
+[PASS] D-01b: overall green; summary {'red': 0, 'yellow': 0, 'green': 29, 'gray': 0}; 29 unique checks all green with required fields and non-empty evidence
+[PASS] D-01c: all 29 expected check ids present across domains: alerts, city, consistency, economy, finance, industry, services, traffic, transit, utilities
+[PASS] D-01d: representative values/thresholds: cash 3000000 vs 250000/0; water 50.0 vs 80/95; power 500000; efficiency 95; unemployment 3.5; demand 100; vacancy 10.0; transit waste 0
+[PASS] D-01e: snapshot stable with zero drift and framesElapsed 0; warnings empty; data_truncated false
+[PASS] D-01f: t11 probes default missing degrade gracefully: probed=True, statuses={'utility_topology': 'missing', 'service_diagnostics': 'missing', 'industry_diagnostics': 'missing', 'freight_diagnostics': 'missing'}, missing=4; overall stays green
+[PASS] D-01g: endpointsUsed all GET/ok, includes core + optional + 4 missing probes (404 recorded ok=false); 21 calls
+[PASS] D-01h: zero POST/non-GET requests and no mutating route contacted: 21 requests, methods=['GET'], bad=[], mutating=[]
+[PASS] D-01i: only the 4 documented files appear under the workdir root (and nothing else): ['wd/diagnose.json', 'wd/events.jsonl', 'wd/run.log', 'wd/status.json']
+[PASS] D-01j: status.json: tool doctor, state done, tool_specific.overall green, exit_reason None, gate not triggered; stdout report has no gate
+[PASS] D-01k: events.jsonl all valid JSON; run.start/preflight/doctor.snapshot/doctor.report/run.end present; run.log non-empty
+[PASS] D-01l: --out writes exactly one extra file (workdir 4 files + out): ['reports/nested/diag-out.json', 'wd/diagnose.json', 'wd/events.jsonl', 'wd/run.log', 'wd/status.json']
+
+=== D-02 d02_skip_diagnostics_alias_and_human_output ===
+[PASS] D-02a: --skip-diagnostics: exit 0, overall green, diagnostics.probed=false/endpoints={}, none of the 4 probe paths requested, zero POST
+[PASS] D-02b: human table (--color never): exit 0, OVERALL: GREEN, read-only notice, check ids & counts line, no ANSI escapes
+[PASS] D-02c: --color always paints ANSI codes; --checks finance selects only finance checks (4 checks) and zero POST
+[PASS] D-02d: alias diagnose.py and python -m cs2_helpers.doctor both exit 0 with the same report schema (finance only), zero POST
+
+=== D-03 d03_missing_truncated_degrade ===
+[PASS] D-03a: missing core /city/services and optional /city/traffic do not crash: exit 0 (want 0), overall yellow not green; utilities.water/power and traffic.flow/bottlenecks are gray (unavailable), never fake-green
+[PASS] D-03b: truncated buildings (3557 total, 500 returned): city.buildings is yellow/partial, value 500, evidence data_truncated true; data_truncated=true and truncation lists /city/buildings
+[PASS] D-03c: notifications truncation recorded (returned 500 / total 900) and transit-lines truncation recorded (returned 500 / total 700): sources=['/city/buildings', '/city/notifications', '/transit/lines']
+[PASS] D-03d: warnings name unavailable sources: ['services_unavailable', 'traffic_unavailable'] includes services_unavailable + traffic_unavailable
+[PASS] D-03e: mixed t11 diagnostics probes: available=['/city/utility-topology'], missing=['/city/service-diagnostics', '/city/freight-diagnostics'], industry status=unavailable; utility_topology schema/keys/extract recorded
+[PASS] D-03f: diagnostics missing/unavailable does not change check statuses: alerts.electricity remains green and no check id mentions diagnostics; still zero POST; files confined to workdir
+[PASS] D-03g: gray is never promoted to green: with only unavailable utilities/traffic the overall is yellow (want yellow), summary {'red': 0, 'yellow': 0, 'green': 25, 'gray': 4}
+
+=== D-04 d04_thresholds ===
+[PASS] D-04a: water utilisation thresholds inclusive at 80/95: [('79.9', 'green', 79.9), ('80.0', 'yellow', 80.0), ('94.9', 'yellow', 94.9), ('95.0', 'red', 95.0)] (expected green/yellow/yellow/red); only utilities checks (2) evaluated
+[PASS] D-04b: sewage utilisation 85% -> utilities.water yellow; 96% -> red
+[PASS] D-04c: severe water alert icon (Not Enough Water x2) with 50% load -> utilities.water red, alerts.water yellow (2 icons < red 5)
+[PASS] D-04d: power: 6 non-severe power icons -> utilities.power yellow/alerts.electricity red(cat>=5); 11 icons -> utilities.power red(>10); severe NotEnoughElectricity x1 -> utilities.power red/alerts.electricity yellow; production<consumption -> utilities.power red
+[PASS] D-04e: finance yellow: cash 100000<250000, balance 50000<5%*income(72700), LoanInterest 50000>0, import fees 500>0 all yellow
+[PASS] D-04f: finance red: cash -1<0, balance -500<0, LoanInterest 100001>100000, import fees 100001>100000 all red
+[PASS] D-04g: finance green boundary: cash exactly 250000 is green; zero interest/import/loan and positive balance green
+[PASS] D-04h: yellow band: efficiency 80 (<90,>=75), unemployment 8 (>5,<=10), max demand 5 (<=10,>0), vacancy 40% (>30,<=50) -> {'service_budgets.efficiency': 'yellow', 'labor.unemployment': 'yellow', 'demand.building': 'yellow', 'zoning.vacancy': 'yellow'}
+[PASS] D-04i: red band: efficiency 70 (<75), unemployment 12 (>10), max demand 0, vacancy 60% (>50) -> {'service_budgets.efficiency': 'red', 'labor.unemployment': 'red', 'demand.building': 'red', 'zoning.vacancy': 'red'}
+[PASS] D-04j: traffic yellow: flow 60 (<70,>=50) and bottleneck lanes 10 (>5,<=20) -> {'traffic.flow': 'yellow', 'traffic.bottlenecks': 'yellow'}
+[PASS] D-04k: traffic red: flow 40 (<50) and bottleneck lanes 25 (>20) -> {'traffic.flow': 'red', 'traffic.bottlenecks': 'red'}
+[PASS] D-04l: industry: 1 deficit -> industry.city_balance yellow (yellow); 4 deficits -> red (red); all-zero extraction data -> industry.extraction_data gray (never green) in both
+[PASS] D-04m: industry red via No Inputs icons >20 even with zero production deficits; alerts.industry_inputs red at default threshold 21
+[PASS] D-04n: transit.waste: 1 low-usage passenger line (vehicles>=5, usage<0.02; cargo ignored) -> yellow (yellow, value 1); 2 -> red (red, value 2)
+[PASS] D-04o: alert categories: 1 traffic icon -> yellow, 9 hearse icons -> yellow (deathcare red at 10), 4 garbage -> yellow; at 5 traffic/garbage and 10 deathcare -> red
+[PASS] D-04p: --alert-red 2 override: 2 traffic icons -> alerts.traffic red with thresholds red=2; other alert categories keep override too
+[PASS] D-04q: all 22 threshold sub-cases stayed strictly GET-only and wrote only the 4 documented files in each workdir
+
+=== D-05 d05_gates_drift_and_usage ===
+[PASS] D-05a: yellow-only case: default exit 0 (0), --fail-on red exit 0 (0), --fail-on yellow exit 4 (4)
+[PASS] D-05b: gate recorded in report/status: triggered=true, reason code fail_on_yellow, exit_code 4; status.tool_specific.exit_reason fail_on_yellow; report still written
+[PASS] D-05c: red case: default exit 0 (0) with overall red=red; --fail-on red exit 4 (4), gate reason fail_on_red
+[PASS] D-05d: snapshot drift (frames 1000->1050, paused both): default exit 0 (0), snapshot.stable=false, consistency yellow, snapshot_drift warning; other 28 checks stay green
+[PASS] D-05e: --strict-paused on paused=true drifting snapshot -> exit 4 (4), gate reason strict_paused, strict_paused_ok=False, detail names snapshot not stable, report overall still yellow
+[PASS] D-05f: t15 D-F1: paused=false + zero frame drift -> snapshot.stable=True; default exit 0 (0), overall green, gate not triggered, strict_paused_ok=None; --strict-paused exit 4 (4), overall still green, gate strict_paused/triggered, strict_paused_ok=False, reasons name start AND end paused=False, report+status written
+[PASS] D-05j: paused=true + stable with --strict-paused -> exit 0 (0), overall green, stable=True, start.paused=True, end.paused=True, gate.triggered=False, strict_paused_ok=True, reasons=[]
+[PASS] D-05k: start paused=true / end paused=false (same frame) with --strict-paused -> exit 4 (4), stable=False, strict_paused_ok=False, detail flags end paused=False and snapshot not stable (not start paused)
+[PASS] D-05g: preflight wrong mod: exit 3 (3), only GET /ping sent, no diagnose.json, status failed phase preflight_failed; files=['wd/events.jsonl', 'wd/run.log', 'wd/status.json']
+[PASS] D-05h: usage errors rejected with exit 2 and zero requests: limits=2, thresholds=2, checks=2, fail-on=2, requests=0
+[PASS] D-05i: missing --workdir without CS2_HELPER_WORKDIR -> exit 2 (2), zero requests
+
+=== D-06 d06_help_and_readme_consistency ===
+[PASS] D-06a: doctor --help exit 0 and documents: paused at BOTH start+end samples, stable same city/framesElapsed==0/no paused-speed change, paused=false zero-frame still fails, default off drift yellow
+[PASS] D-06b: diagnose.py --help exit 0 carries the same strict-paused contract text (same parser)
+[PASS] D-06c: helpers/README.md documents identical strict-paused contract + fix note + gate fields + stable-while-paused=false default; missing=[]
+[PASS] D-06d: fresh paused=false zero-drift --strict-paused report exit 4 (4) contains documented gate fields strict_paused_ok=False, strict_paused_reasons (2 entries), triggered, reasons, exit_code; status.tool_specific.exit_reason=strict_paused; zero POST
+
+================ SUMMARY ================
+checks: 55 total, 55 passed, 0 failed; observations: 0

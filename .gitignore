@@ -1,0 +1,64 @@
+# secrets & environment
+.env
+*.env
+*.key
+*.pem
+*.pfx
+
+# game saves / backups / personal data
+*.cok
+*.cok.cid
+backups/
+saves/
+screenshots/
+shots/
+*.dmp
+
+# local bridge / build artefacts
+repos/
+bridge/**/bin/
+bridge/**/obj/
+node_modules/
+.nuget-packages/
+.nuget-feed/
+.dotnet-home/
+.appdata/
+.tmp/
+*.dll
+*.exe
+*.pdb
+NuGet.config
+
+# generic
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# local reverse-engineering / build scratch (keep reports, patches and scripts only)
+tools/ilspycmd/
+analysis/**/build/
+analysis/**/decompiled/
+analysis/**/__pycache__/
+analysis/**/pre-modhost-*/
+analysis/**/bootstrap_smoke_token.json
+analysis/**/*ilspy*.txt
+analysis/**/types.txt
+analysis/**/decompile.log
+
+# local candidate builds, evaluated Mod packages, raw evidence bundles and saves
+# (never commit DLL/PDB/log/raw JSON evidence; public report copies live in docs/evidence/)
+build-candidates/
+ModsData/
+ModsSettings/
+.cache/
+evidence/rail-surgeon-*/
+evidence/*-backup/
+*.coc
+*.cid
+*.tmp
+*.bak
+*.zip
+*.7z
+*.rar

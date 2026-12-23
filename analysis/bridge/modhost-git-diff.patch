@@ -1,0 +1,43 @@
+diff --git a/bridge/CS2MCP.Bridge/HttpBridgeServer.cs b/bridge/CS2MCP.Bridge/HttpBridgeServer.cs
+index 3871b19..4684440 100644
+--- a/bridge/CS2MCP.Bridge/HttpBridgeServer.cs
++++ b/bridge/CS2MCP.Bridge/HttpBridgeServer.cs
+@@ -179,6 +179,10 @@ namespace CS2MCP
+         public static bool IsMutatingPath(string path)
+         {
+             if (path == "/build/grid/status" || path == "/build/tools/status" || path == "/build/specialized-area/list" || path == "/build/toggle/state") return false;
++            // External-mod surfaces are opt-in: only exact, allow-listed read-only
++            // routes under /tte/ and /fiscal/ may use GET/POST freely; every other
++            // path under those prefixes is state-changing and requires POST.
++            if (ModRoutePolicy.IsExternalModPath(path)) return ModRoutePolicy.IsMutatingExternalModRoute(path);
+             return path.StartsWith("/build/", StringComparison.Ordinal)
+                 || path.StartsWith("/sim/", StringComparison.Ordinal)
+                 || path.EndsWith("/set", StringComparison.Ordinal)
+diff --git a/bridge/CS2MCP.Bridge/RequestHandlers.cs b/bridge/CS2MCP.Bridge/RequestHandlers.cs
+index 9cd2009..f8e7492 100644
+--- a/bridge/CS2MCP.Bridge/RequestHandlers.cs
++++ b/bridge/CS2MCP.Bridge/RequestHandlers.cs
+@@ -249,7 +249,23 @@ namespace CS2MCP
+                         return GetFreightDiagnostics(request);
+                     case "/city/toggle-impact":
+                         return GetToggleImpact(request);
++                    case "/mods/status":
++                        return GetModsStatus(request);
+                 default:
++                    // Optional external-mod surfaces: /tte/* (Traffic Tool Essentials)
++                    // and /fiscal/* (Fiscal Overhaul). Bound by method name at request
++                    // time so a build without those partial files still compiles and the
++                    // base bridge stays available; a missing handler returns 503.
++                    if (ModRoutePolicy.IsExternalModPath(request.Path))
++                    {
++                        if (request.Path == "/tte" || request.Path.StartsWith(ModRoutePolicy.TtePrefix, StringComparison.Ordinal))
++                        {
++                            return DispatchExternalMod("tte", "Traffic Tool Essentials", "HandleTte",
++                                ref m_TteHandlerMethod, ref m_TteHandlerMethodResolved, request);
++                        }
++                        return DispatchExternalMod("fiscal", "Fiscal Overhaul", "HandleFiscal",
++                            ref m_FiscalHandlerMethod, ref m_FiscalHandlerMethodResolved, request);
++                    }
+                     return BridgeResponse.Error(404,
+                         $"unknown endpoint: {request.Path}; available: /ping /state /city/overview /city/demand " +
+                         "/city/budget /city/services /city/labor /city/statistics /city/taxes /city/taxes/set " +

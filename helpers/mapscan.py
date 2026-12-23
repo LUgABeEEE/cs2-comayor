@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Executable alias: ``python helpers/mapscan.py`` == ``python -m cs2_helpers.mapscan``.
+
+Read-only map reconnaissance (ASCII map + map.json + raw responses). Never sends a POST.
+"""
+
+import os
+import sys
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+
+from cs2_helpers.mapscan import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main())

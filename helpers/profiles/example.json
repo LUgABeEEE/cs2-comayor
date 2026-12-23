@@ -1,0 +1,45 @@
+{
+  "schema": "cs2-helpers/profile-v1",
+  "_comment": "TEMPLATE ONLY. Every prefab name below is a placeholder: replace each non-empty value with the exact name your save returns from GET /zones and GET /prefabs?category=building. grow resolves each name at runtime; missing or locked names are disabled with a warning and are never guessed. com_high is deliberately named CHANGE_ME_commercial_high so a copied template visibly fails resolution (warning profile_zone_missing) until you put in the real high-density commercial zone name from /zones - it is NOT a real prefab name. Empty strings are ignored. Candidate sites are world coordinates you have verified yourself - grow never invents positions, and shoreline placements are previewed with dryRun=true first.",
+  "zones": {
+    "res_low": "EU Residential Low",
+    "res_med": "EU Residential Medium",
+    "res_high": "",
+    "mixed": "EU Residential Mixed Old Town",
+    "com_low": "EU Commercial Low",
+    "com_high": "CHANGE_ME_commercial_high",
+    "office": "Office Low",
+    "industry": "Industrial Manufacturing"
+  },
+  "services": {
+    "pump": "",
+    "outlet": "",
+    "power": "",
+    "post": "",
+    "clinic": "",
+    "elem": "",
+    "high": "",
+    "park": "",
+    "police": "",
+    "fire": "",
+    "garbage": ""
+  },
+  "water": {
+    "pump_sites": [],
+    "outlet_sites": []
+  },
+  "sites": {
+    "clinic": [],
+    "fire": [],
+    "police": [],
+    "elem": [],
+    "high": [],
+    "garbage": [],
+    "post": [],
+    "park": [],
+    "power": []
+  },
+  "roads": {
+    "grid": "Medium Road"
+  }
+}

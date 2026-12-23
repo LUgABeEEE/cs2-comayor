@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天际线 2 × AI 同玩：现成 MOD 扫描与自研可行性</title>
+<style>
+  :root{
+    --ink:#16202b; --muted:#5b6b7c; --line:#dfe6ee; --bg:#f2f5f9; --card:#ffffff;
+    --teal:#0f766e; --teal-soft:#e6f4f1; --blue:#2563eb; --blue-soft:#e8f0fe;
+    --amber:#b45309; --amber-soft:#fef3e2; --red:#b91c1c; --red-soft:#fdecec;
+    --navy:#0b2239; --navy2:#12405a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.68;
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:#0b5cad;text-decoration:none;border-bottom:1px solid rgba(11,92,173,.28)}
+  a:hover{border-bottom-color:#0b5cad}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 26px}
+  /* ---------- hero ---------- */
+  .hero{background:
+      radial-gradient(1200px 420px at 88% -10%, rgba(45,212,191,.24), transparent 60%),
+      radial-gradient(900px 380px at -5% 110%, rgba(96,165,250,.22), transparent 60%),
+      linear-gradient(135deg,var(--navy) 0%, #0f3550 55%, var(--navy2) 100%);
+    color:#eef6fb;padding:54px 0 46px;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;opacity:.14;
+    background-image:linear-gradient(rgba(255,255,255,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.55) 1px,transparent 1px);
+    background-size:44px 44px;mask-image:linear-gradient(180deg,rgba(0,0,0,.9),transparent 85%)}
+  .hero .wrap{position:relative}
+  .eyebrow{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#8fd8d0;font-weight:600;margin:0 0 14px}
+  .hero h1{font-size:clamp(28px,4.3vw,46px);line-height:1.22;margin:0 0 14px;font-weight:750;letter-spacing:.01em}
+  .hero h1 em{font-style:normal;color:#7de3d4}
+  .hero p.lead{font-size:16.5px;color:#cfe1ee;max-width:820px;margin:0 0 26px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);
+    color:#f2fbff;padding:6px 13px;border-radius:999px;font-size:13.5px;backdrop-filter:blur(4px)}
+  .chip b{font-weight:700}
+  .chip.ok{background:rgba(45,212,191,.18);border-color:rgba(125,227,212,.55)}
+  .chip.warn{background:rgba(251,191,36,.16);border-color:rgba(253,224,71,.5)}
+  .hero-meta{margin-top:24px;font-size:12.5px;color:#9fb9cd;display:flex;flex-wrap:wrap;gap:6px 20px}
+  .hero-meta code{color:#cfe7f5;background:rgba(255,255,255,.08);padding:1px 6px;border-radius:4px}
+  /* ---------- sections ---------- */
+  main{padding:38px 0 20px}
+  section{margin:0 0 46px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin:0 0 6px}
+  .sec-num{font-size:12.5px;font-weight:700;color:var(--teal);background:var(--teal-soft);border-radius:6px;padding:2px 8px;letter-spacing:.06em;white-space:nowrap}
+  h2{font-size:23px;line-height:1.35;margin:0;letter-spacing:.01em}
+  .sec-sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;
+    box-shadow:0 1px 2px rgba(15,35,55,.04),0 8px 24px -18px rgba(15,35,55,.25)}
+  .grid{display:grid;gap:16px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  /* verdict */
+  .verdict{border-left:5px solid var(--teal);background:linear-gradient(180deg,#ffffff, #f7fcfb)}
+  .verdict .label{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--teal);text-transform:uppercase;margin-bottom:6px}
+  .verdict p{margin:0;font-size:19px;font-weight:650;line-height:1.55}
+  .verdict p small{display:block;font-weight:400;font-size:14px;color:var(--muted);margin-top:8px}
+  /* stat cards */
+  .stat .k{font-size:31px;font-weight:750;letter-spacing:-.01em;line-height:1.15;color:var(--navy)}
+  .stat .k small{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .stat .t{font-size:14px;color:var(--muted);margin-top:8px}
+  /* tags */
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.04em;border-radius:5px;padding:1px 7px;vertical-align:1px;white-space:nowrap}
+  .t-fact{background:#e3f5ef;color:#0b6b53}
+  .t-open{background:var(--blue-soft);color:#1d4ed8}
+  .t-est{background:var(--amber-soft);color:var(--amber)}
+  .t-warn{background:var(--red-soft);color:var(--red)}
+  /* table */
+  .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 8px 24px -20px rgba(15,35,55,.3)}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:900px}
+  th{background:#eef3f8;color:#31465a;text-align:left;font-size:12.5px;letter-spacing:.05em;padding:11px 13px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:13px;border-bottom:1px solid #edf1f6;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.name{font-weight:700;white-space:nowrap}
+  td.name small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+  .fit{white-space:nowrap;color:#b45309;letter-spacing:1px;font-size:13px}
+  .fit b{font-weight:600;color:var(--ink);letter-spacing:0;margin-left:4px;font-size:12px}
+  /* layers */
+  .layers{display:flex;flex-direction:column;gap:0}
+  .layer{display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:start;padding:16px 4px;position:relative}
+  .layer + .layer{border-top:1px dashed #d3dde8}
+  .layer .lbl{font-weight:700;font-size:14px;color:var(--navy)}
+  .layer .lbl span{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:3px}
+  .layer .body{font-size:14.2px;color:#2b3b4c}
+  .layer .body b{color:var(--ink)}
+  .pill{display:inline-block;background:#eef6ff;color:#1e4e8c;border-radius:999px;padding:1px 9px;font-size:12.5px;margin:2px 4px 2px 0;white-space:nowrap}
+  .pill.g{background:#e7f6f1;color:#0b6b53}
+  .pill.a{background:#fdf1df;color:#92510a}
+  .arrowline{text-align:center;color:#8aa0b5;font-size:13px;line-height:1;padding:0 0 8px;letter-spacing:.3em}
+  /* checklists */
+  .check{list-style:none;padding:0;margin:0}
+  .check li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;border-bottom:1px dashed #e8eef5}
+  .check li:last-child{border-bottom:none}
+  .check .ic{flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;margin-top:2px}
+  .ok .ic{background:#dcf5ea;color:#0b8a5f}
+  .no .ic{background:#fde6e6;color:#c02626}
+  .check code{font-family:"Cascadia Code",Consolas,"Courier New",monospace;font-size:12.5px;background:#eef2f7;padding:1px 5px;border-radius:4px;color:#28425c;word-break:break-all}
+  .check b{font-weight:650}
+  /* risks */
+  .risk{border-top:4px solid var(--line);display:flex;flex-direction:column;gap:6px}
+  .risk.high{border-top-color:#dc2626}
+  .risk.mid{border-top-color:#d97706}
+  .risk.low{border-top-color:#64748b}
+  .risk .rh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .risk h3{font-size:15.5px;margin:0}
+  .sev{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .sev.high{background:#fdecec;color:#b91c1c}
+  .sev.mid{background:#fef3e2;color:#b45309}
+  .sev.low{background:#eef2f6;color:#475569}
+  .risk p{margin:0;font-size:13.8px;color:#33465a}
+  .risk p.rem{margin-top:auto;padding-top:8px;border-top:1px dashed #e4ebf2;color:#0b6b53;font-size:13.2px}
+  /* steps */
+  .step{display:grid;grid-template-columns:46px 1fr;gap:16px;padding:18px 0;border-bottom:1px dashed #d6e0ea}
+  .step:last-child{border-bottom:none}
+  .step .n{width:38px;height:38px;border-radius:12px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:750;font-size:17px}
+  .step h3{margin:0 0 4px;font-size:16.5px}
+  .step h3 small{font-weight:500;color:var(--muted);font-size:13px;margin-left:8px}
+  .step p{margin:0 0 6px;font-size:14.2px;color:#2f4256}
+  .step code{font-family:"Cascadia Code",Consolas,"Courier New",monospace;font-size:12.5px;background:#eef2f7;padding:1px 6px;border-radius:4px;color:#28425c;word-break:break-all}
+  .step .why{font-size:13px;color:var(--muted)}
+  /* sources */
+  .sources{font-size:13.2px;color:#33465a}
+  .sources li{margin:0 0 6px;word-break:break-word}
+  .sources a{word-break:break-all}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12.8px;color:var(--muted);margin-top:10px}
+  footer{padding:26px 0 46px;color:#7a8b9c;font-size:12.5px;text-align:center}
+  .divider{height:1px;background:var(--line);margin:34px 0}
+  /* responsive */
+  @media (max-width:900px){.g3{grid-template-columns:1fr 1fr}.g4{grid-template-columns:1fr 1fr}}
+  @media (max-width:640px){
+    .wrap{padding:0 16px}.g2,.g3,.g4{grid-template-columns:1fr}
+    .layer{grid-template-columns:1fr;gap:4px}
+    .hero{padding:38px 0 32px}
+    table{min-width:760px}
+  }
+  @media print{body{background:#fff}.card{box-shadow:none}.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">CS2 × AI 同玩 · 调研与可行性评估 · 2026-12-21</p>
+    <h1>让 AI 陪我玩《城市：天际线 II》<br>有现成的，<em>而且我们能自己跑起来</em></h1>
+    <p class="lead">结论先说：不是“有没有”的问题——已经有一个开源的<b>游戏内 AI 市长</b>几乎就是你要的东西；如果我们要自己动手，最划算的是<b>直接编译它 / fork 它</b>，或者用现成的开源桥接把本机 DSH 接进游戏。从零造轮子可行，但没必要。</p>
+    <div class="chips">
+      <span class="chip ok">✔ 现成开源方案：AIRI Mayor</span>
+      <span class="chip ok">✔ 自研底座：CS2MCP（Apache-2.0）</span>
+      <span class="chip warn">△ 本机差 .NET SDK + 官方工具链</span>
+      <span class="chip warn">△ 需在 1.7.0f1 上实测</span>
+    </div>
+    <div class="hero-meta">
+      <span>口径：<b>实测</b>＝本机/仓库直接查证</span>
+      <span><b>公开资料</b>＝上游 README / ADR / 页面</span>
+      <span><b>评估</b>＝本莉的判断，不是保证</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===================== 0. 结论 ===================== -->
+  <section>
+    <div class="card verdict">
+      <div class="label">一句话结论</div>
+      <p>有现成 MOD，而且开源可改；我们来做完全可行——但“从零自研”是下策，“编译现成的 → 不行再 fork / 用 CS2MCP 兜底”是上策。
+        <small>最贴合你要求的是 <b>AIRI Mayor</b>：聊天框挂在游戏右下角，AI 听你的话去修路、划区、放建筑、调税、买地、建公交；它知道自己只是个“市长”，不会未经你开口就自己开局。</small>
+      </p>
+    </div>
+
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card stat">
+        <div class="k">45 <small>个城市工具</small></div>
+        <div class="t"><b>AIRI Mayor</b> 的工具目录，覆盖读数据、建路、划区、财政、公交、时间推进；另有 <b>9 组玩家权限开关</b>。<span class="tag t-fact">实测·仓库</span></div>
+      </div>
+      <div class="card stat">
+        <div class="k">65 <small>个工具</small></div>
+        <div class="t"><b>CS2MCP</b> 把“外部 AI 操作城市”的桥做完了：Apache-2.0，59★，12 月 6 日还在更新。接进 DSH 就能用。<span class="tag t-fact">公开资料</span></div>
+      </div>
+      <div class="card stat">
+        <div class="k">≈3.6万 <small>行 C#</small></div>
+        <div class="t"><b>AIRI Mayor</b> 的体量（外加 React/TS 聊天面板），4 个月开发仍未发布成品——这就是“别从零写”的理由。<span class="tag t-fact">实测·仓库</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 1. 说清楚“一起玩” ===================== -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>先把“AI 和我一块打游戏”说清楚</h2></div>
+    <p class="sec-sub">《城市：天际线 II》原生是单机游戏。所谓“AI 一起玩”，目前能落到三种形态：</p>
+    <div class="grid g3">
+      <div class="card">
+        <h3 style="margin:0 0 6px;font-size:16px">① 同一座城里的 AI 搭档 <span class="tag t-fact">已有</span></h3>
+        <p style="margin:0;font-size:14px;color:#33465a">你在游戏里用聊天框给 AI 下令，它当“副市长”替你干具体的活。AIRI Mayor、Nexus 上的 AI Mayor 都属这类。最接近“一起打游戏”。</p>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 6px;font-size:16px">② 实时联机 AI 队友 <span class="tag t-warn">没有</span></h3>
+        <p style="margin:0;font-size:14px;color:#33465a">游戏没有原生的第二玩家位置；社区只有多人联机 MOD（MultiSkyLinesII 一类），还没见到“AI 占据一个联机玩家位”的成熟 MOD。</p>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 6px;font-size:16px">③ 全自动 AI 代练 <span class="tag t-fact">已有</span></h3>
+        <p style="margin:0;font-size:14px;color:#33465a">外部自治循环自己诊断短板、划区、买地、推进时间，把城市从 7.2 万人带到 23.8 万人（项目作者自述）。更像“AI 替你玩”，不是“陪你玩”。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 2. 方案扫描 ===================== -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>现成方案扫描</h2></div>
+    <p class="sec-sub">按与“AI 和我一起玩”的贴合度排序。<span class="tag t-fact">实测</span> 项均已核对仓库或本机；Nexus 页面被反爬挡住，仅依据搜索摘要。</p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>方案</th><th>是什么</th><th>许可 / 来源</th><th>状态与门槛</th><th>贴合度</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="name">AIRI Mayor<br><small>proj-airi/airimayor</small></td>
+            <td><b>游戏内 AI 市长。</b>右下角聊天面板；内置模型（自备 API key，Models.dev 选模型）或外部 ACP agent；工具在模拟主线程执行、走游戏原生校验；有 9 组权限开关与中文界面。</td>
+            <td>Apache-2.0<br>GitHub · 2★ / 1 fork</td>
+            <td>无 Release，需从源码编译；<b>未上架 Paradox Mods</b>；验收记录停在 <b>1.6.2f1</b>（11-10）；仓库最后提交 12-01。</td>
+            <td class="fit">★★★★★<b>首选</b></td>
+          </tr>
+          <tr>
+            <td class="name">AI Mayor<br><small>Nexus mods/205</small></td>
+            <td>“把高层目标变成实际城建”、替玩家分担重复劳动；版本 3，约 129 MB。黑盒成品向。</td>
+            <td>Nexus Mods · 未找到公开源码</td>
+            <td>页面反爬未能细看；是否收费 / 是否要自备 key 未核实。</td>
+            <td class="fit">★★★★<b>备选</b></td>
+          </tr>
+          <tr>
+            <td class="name">CS2MCP<br><small>LancerComet/cities-skylines-2-mcp</small></td>
+            <td><b>桥接 MOD + MCP 服务器。</b>让任意 MCP 客户端（Claude Code / Desktop 等）完全操作城市：读 60+ 种统计项、截图、控相机、修路、替换道路、划区、拆建、税率/预算/贷款、公交线、快进时间……</td>
+            <td>Apache-2.0<br>GitHub · 59★ / 22 fork · v0.4.0</td>
+            <td>最新推送 12-06；63 处 README 工具表；<b>没有游戏内聊天面板</b>，适合技术玩家，或当我们的底座。</td>
+            <td class="fit">★★★☆<b>自研底座</b></td>
+          </tr>
+          <tr>
+            <td class="name">Cities II Agent Bridge<br><small>FTPAiYT/…-ndc + Zedas030/cs2-agent-helpers</small></td>
+            <td>外部自治循环（Python）：读诊断 → 补水电/服务短板 → 按需求划区 → 买地 → 存点 → 推进时间；另有 <code>autopilot.py</code> 排队建城。</td>
+            <td>Bridge <b>无开源许可</b>，仅可用；helpers 为 MIT</td>
+            <td>Bridge 为实验品（最后推送 9-27）；helpers 自述单局 72,000 → 238,000 居民。</td>
+            <td class="fit">★★★<b>代练型</b></td>
+          </tr>
+          <tr>
+            <td class="name">Ghostwriter<br><small>williamlang/city-storytelling-mod</small></td>
+            <td>把存档变成“活的故事”：C# 传感器导出 ECS 快照，LLM 在后台写角色与城市编年史；有游戏内 React 面板。</td>
+            <td>GitHub · 1★</td>
+            <td>走 Anthropic API 或本机 <code>claude -p</code>；写故事，不替你搞城建。</td>
+            <td class="fit">★☆<b>叙事陪伴</b></td>
+          </tr>
+          <tr>
+            <td class="name">CityLife<br><small>Crystalhihihi/cs2-citylife</small></td>
+            <td>LLM 驱动的市民社交圈：市民、商家、政府在你城市里发帖吐槽，你说的话被城市当真。</td>
+            <td>GitHub</td>
+            <td>README 明写<b>尚无公开可玩版本</b>，M0 验证阶段。</td>
+            <td class="fit">★<b>关注</b></td>
+          </tr>
+          <tr>
+            <td class="name">ai_licia 集成<br><small>getailicia.com</small></td>
+            <td>直播/语音向 AI 伙伴：通过官方本地 MOD 读取你的存档，实时对城市事件作出反应、陪聊。</td>
+            <td>商业服务</td>
+            <td>只“看和说”，不操作城建。</td>
+            <td class="fit">★★<b>语音陪伴</b></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== 3. AIRI Mayor 拆解 ===================== -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>最对口的 AIRI Mayor，是怎么运作的</h2></div>
+    <p class="sec-sub">从仓库 README、ADR 0012 / 0032 / 0042 / 0048 / 0051 与 csproj 直接查证。</p>
+    <div class="card layers">
+      <div class="layer">
+        <div class="lbl">你（玩家）<span>Windows · Steam 版 CS2</span></div>
+        <div class="body">正常建城、正常控时间。<b>时间归你管</b>——AI 需要等模拟时只会“推进 1–8 小时再恢复原速度/暂停”。</div>
+      </div>
+      <div class="arrowline">▼ &nbsp;发消息 / 点选地点卡片&nbsp; ▼</div>
+      <div class="layer">
+        <div class="lbl">Gameface 聊天面板<span>游戏右下角 · 内嵌 UI</span></div>
+        <div class="body">基于 Cohtml 的 React/TS 面板；有中文文案（<code>LocaleZhHans.cs</code>）。显示流式回复、工具状态、地图缩略图、会话回放。</div>
+      </div>
+      <div class="arrowline">▼ &nbsp;Prompt / Cancel / 工具调用&nbsp; ▼</div>
+      <div class="layer">
+        <div class="lbl">市长 Agent<span>两种“大脑”二选一</span></div>
+        <div class="body">
+          <span class="pill g">内置市长</span>跑在游戏进程内（Microsoft Agent Framework Harness），用<b>你的 API key</b>；模型目录来自 Models.dev，支持 Responses / Anthropic Messages / Chat Completions 三种协议，也可填自定义 OpenAI 兼容端点；只列出支持工具调用、窗口 ≥ 32k 的模型。<br>
+          <span class="pill">外部市长</span>通过 ACP 调本机外部 agent（文档举例 OpenCode、Codex），城市工具以 stdio MCP 形式交给它。<br>
+          <span style="color:var(--muted);font-size:13px">两种模式都不会自动开始干活——你发消息它才动。</span>
+        </div>
+      </div>
+      <div class="arrowline">▼ &nbsp;工具白名单按权限过滤&nbsp; ▼</div>
+      <div class="layer">
+        <div class="lbl">桥接与权限<span>45 个工具 · 9 组开关</span></div>
+        <div class="body">
+          <span class="pill a">建设</span><span class="pill a">拆除</span><span class="pill a">财政与政策</span><span class="pill a">发展点数</span><span class="pill a">时钟</span><span class="pill a">视觉/截图</span><span class="pill a">存档</span><span class="pill a">诊断</span><span class="pill a">面板控制</span><br>
+          隐藏的工具不仅不让调，连提示词里都不会告诉模型。写操作排队到模拟主线程（<code>UIUpdate</code>）执行。<span class="tag t-fact">实测·ADR 0042</span>
+        </div>
+      </div>
+      <div class="arrowline">▼ &nbsp;队列 → 模拟主线程&nbsp; ▼</div>
+      <div class="layer">
+        <div class="lbl">游戏原生管线<span>ECS / 原生工具</span></div>
+        <div class="body">建路、换路型、划区、放建筑、拆建筑、公交线路都走游戏自己的定义/校验/提交管线；<b>不用 Anarchy、不强制绕过</b>。每次写操作留有前/后对照记录，可离线回放（trace-kit）。</div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:15.5px">它实际能干的活（发布描述）</h3>
+        <ul class="check">
+          <li class="ok"><span class="ic">✓</span><span>先查需求与告警，处理污水、供水、电力、垃圾、道路不通</span></li>
+          <li class="ok"><span class="ic">✓</span><span>沿路划住宅 / 商业 / 工业 / 办公区</span></li>
+          <li class="ok"><span class="ic">✓</span><span>修路并接入水电管网；放学校、医院、消防、警局、电厂等公共服务</span></li>
+          <li class="ok"><span class="ic">✓</span><span>买地块、调税率与服务预算、加公交/轨道线</span></li>
+          <li class="ok"><span class="ic">✓</span><span>拆东西和花发展点数默认关着，要你在设置里放权</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:15.5px">为什么说它是“半成品但能打”</h3>
+        <ul class="check">
+          <li class="ok"><span class="ic">✓</span><span>架构和工具链已成型：45 工具、权限、会话、回放、ZIP 构建脚本都在仓库里</span></li>
+          <li class="no"><span class="ic">!</span><span>README：<b>Not listed on Paradox Mods yet</b>；AGENTS.md：<b>The product has not shipped</b></span></li>
+          <li class="no"><span class="ic">!</span><span><code>open-work.md</code> 一长串“代码已有、待在新城市实测验收”：城际会话、回放、摘要、外部 agent 工具图片……</span></li>
+          <li class="no"><span class="ic">!</span><span>只有 2 颗星、没有 GitHub Release、没有预编译包——遇到问题基本得自己看日志/改代码</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 4. 可行性 ===================== -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>“我们来做”——四条路线值不值得走</h2></div>
+    <p class="sec-sub">工作量与耗时是 <span class="tag t-est">评估</span>，取决于网络与游戏兼容性；技术可行性有仓库与社区实证支撑。</p>
+    <div class="table-scroll">
+      <table style="min-width:860px">
+        <thead><tr><th>路线</th><th>做法</th><th>增量工作量</th><th>主要风险</th><th>结论</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="name">A · 直接编译来玩</td>
+            <td>装 .NET SDK + 游戏内官方 Modding Toolchain → <code>dotnet build</code> AIRI Mayor → 存档开聊</td>
+            <td>环境约 <b>1 小时</b>（评估，不含下载等待）</td>
+            <td>1.7.0f1 兼容未知；上游仍是 beta</td>
+            <td><b style="color:var(--teal)">先做这个</b></td>
+          </tr>
+          <tr>
+            <td class="name">B · CS2MCP + DSH 当大脑</td>
+            <td>编 CS2MCP 桥（net472，直接引用游戏 Managed DLL，<b>不依赖官方工具链</b>）+ <code>npm run build</code> MCP server → 注册进 DSH，我在对话里直接帮你操作城市</td>
+            <td>约 <b>0.5–1 小时</b>（评估）</td>
+            <td>没有游戏内面板，交互在 DSH 窗口；别和 AI 同时抢工具</td>
+            <td><b>兜底 / 自研底座</b></td>
+          </tr>
+          <tr>
+            <td class="name">C · fork 开源改自己的</td>
+            <td>以 Apache-2.0 的 AIRI Mayor（或 CS2MCP）为底，接入 DeepSeek、换人格、加长期城市记忆、语音、专属 UI</td>
+            <td><b>天级起</b>；先啃 3.6 万行 C# 与构建链</td>
+            <td>上游未稳定，追版本要花精力</td>
+            <td>有定制需求再做</td>
+          </tr>
+          <tr>
+            <td class="name">D · 从零自研</td>
+            <td>游戏内 Mod + Agent 运行时 + 聊天 UI + 几十个原生工具全自己写</td>
+            <td><b>数月</b>（AIRI Mayor 4 个月仍未完工）</td>
+            <td>重复造轮子；游戏更新即返工</td>
+            <td><b style="color:var(--red)">不建议</b></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid g4" style="margin-top:16px">
+      <div class="card stat"><div class="k">高</div><div class="t"><b>技术可行性</b><br>路线被 CS2MCP 与 AIRI Mayor 双重验证；官方支持 C#/ECS MOD；全在本机回环通信。</div></div>
+      <div class="card stat"><div class="k">中低</div><div class="t"><b>增量成本</b><br>复用路线 A/B 都是一小时内量级；真正贵的是“做成自己的成品”。</div></div>
+      <div class="card stat"><div class="k">中</div><div class="t"><b>不确定性</b><br>集中在 1.7.0f1 兼容、上游 beta 质量、模型 token 花费三点。</div></div>
+      <div class="card stat"><div class="k">可行</div><div class="t"><b>总评</b><br>值得先做一次 1 小时的编译验证；成了就是“今晚能玩”。</div></div>
+    </div>
+  </section>
+
+  <!-- ===================== 5. 本机实测 ===================== -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>本机实测状态（2026-12-21）</h2></div>
+    <p class="sec-sub">以下都是在这台 9950X3D2 主机上直接查到的，不是照着文档猜的。</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:15.5px;color:#0b8a5f">✅ 已经就绪</h3>
+        <ul class="check">
+          <li class="ok"><span class="ic">✓</span><span><b>游戏已安装</b>：<code><CS2_DIR></code>，版本 <b>1.7.0f1 (1452.d68f)</b>，Unity 2022.3.71f1。</span></li>
+          <li class="ok"><span class="ic">✓</span><span><b>MOD 环境已在用</b>：<code>LocalLow\Colossal Order\Cities Skylines II\Mods</code> 下有 9 个 MOD（Anarchy、Move It、Better Bulldozer、Placemaker、AI Traffic Rules、Auto Bus Lines、Big City Performance、Not Enough Customers Fix、Unified Icon Library）。</span></li>
+          <li class="ok"><span class="ic">✓</span><span><b>运行时齐全</b>：Node v24.24.0 / npm 11.21.3、Python 3.13、pwsh 7、git、64 GB 内存。</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:15.5px;color:#b45309">❌ 还缺的前置</h3>
+        <ul class="check">
+          <li class="no"><span class="ic">✗</span><span><b>没有 .NET SDK</b>：<code>dotnet --list-sdks</code> 为空，只有 6 / 8 / 10 三个运行时 → 两个项目现在都编不了。</span></li>
+          <li class="no"><span class="ic">✗</span><span><b>没配官方 Modding Toolchain</b>：环境变量 <code>CSII_TOOLPATH</code> 未设置；AIRI Mayor 的 csproj 直接 import 它的 <code>Mod.props / Mod.targets</code>。（从游戏 Options → Modding 安装）</span></li>
+          <li class="no"><span class="ic">✗</span><span><b>没装 ilrepack</b>（AIRI Mayor 合并依赖用：<code>dotnet tool install -g dotnet-ilrepack</code>）；<b>也没装</b> AIRI Mayor 或 CS2MCP。</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px;background:#fffbeb;border-color:#f5e2b8">
+      <p style="margin:0;font-size:14px"><b>版本时间线要留意：</b>1.7.0f1 是 2026-12-02 上线的「公园探险 / Park Adventures」免费大更新；AIRI Mayor 的验收记录停在 <b>1.6.2f1</b>（11-10），仓库最后提交是 <b>12-01</b>，没有针对 1.7 的适配记录。<span class="tag t-open">公开资料</span> 社区统计称 360+ 个代码 MOD 里约 82% 在新版可用，但 AIRI Mayor 不在那份名单里 → <b>必须现场编译实测</b>。</p>
+    </div>
+  </section>
+
+  <!-- ===================== 6. 风险 ===================== -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>风险和坑，先说在前面</h2></div>
+    <div class="grid g3">
+      <div class="card risk high">
+        <div class="rh"><h3>① 1.7.0f1 兼容性</h3><span class="sev high">高</span></div>
+        <p>上游验收停在 1.6.2f1；1.7 改了不少内容与系统。编译能过不代表能加载，能加载不代表工具都不报错。</p>
+        <p class="rem">缓解：动手前备份存档；先在新建/废弃存档里试；失败就走路线 B（CS2MCP 12-06 还在更新，适配概率更高）。</p>
+      </div>
+      <div class="card risk high">
+        <div class="rh"><h3>② 上游仍是 beta</h3><span class="sev high">中高</span></div>
+        <p>“未上架 Paradox Mods”“产品尚未发布”“一长串待实测验收”，2 颗星。预期它是个很强的原型，不是打磨好的商店 MOD。</p>
+        <p class="rem">缓解：把它当“可修的起点”；Apache-2.0 允许我们自己改。</p>
+      </div>
+      <div class="card risk mid">
+        <div class="rh"><h3>③ AI 乱拆乱花</h3><span class="sev mid">中</span></div>
+        <p>模型能拆建筑、改税、贷款、买地、花发展点。9 组权限开关能兜底，但不能保证模型不犯错。</p>
+        <p class="rem">缓解：先只开建设/视觉/诊断；拆与财政先关；大动作前存档。</p>
+      </div>
+      <div class="card risk mid">
+        <div class="rh"><h3>④ Token 成本与延迟</h3><span class="sev mid">中</span></div>
+        <p>自备 API key；每回合工具目录 + 城市数据 + 截图都进上下文。模型需支持工具调用且窗口 ≥ 32k；越大越贵、越慢。</p>
+        <p class="rem">缓解：日常杂活用便宜模型；规划/复杂改造再换强模型；不需要时关截图类视觉工具。</p>
+      </div>
+      <div class="card risk mid">
+        <div class="rh"><h3>⑤ 不是真联机</h3><span class="sev mid">认知</span></div>
+        <p>CS2 是单机。它是你存档里的“副市长”，不是第二个真人客户端，也不会自己开局找事做。</p>
+        <p class="rem">心理预期摆正：这是“带语音/文字副驾”，不是《双人成行》。</p>
+      </div>
+      <div class="card risk low">
+        <div class="rh"><h3>⑥ 环境门槛</h3><span class="sev low">低</span></div>
+        <p>本机要补 .NET SDK 与官方 Modding Toolchain（可能连带下载 Unity 等，占盘 + 时间）；本沙箱里 git 默认走 schannel 会报证书错，需切 OpenSSL 后端（已绕通，仅影响我们拉代码）。</p>
+        <p class="rem">缓解：一次装好，后续只增量构建。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 7. 建议 ===================== -->
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h2>本莉建议的三步走</h2></div>
+    <p class="sec-sub">Step 1 与 Step 2 互不依赖，可并行；Step 3 只在“现有东西不够用”时才考虑。</p>
+    <div class="card">
+      <div class="step">
+        <div class="n">1</div>
+        <div>
+          <h3>一小时的编译验证：让 AIRI Mayor 在 1.7.0f1 上跑起来 <small>约 1 小时 · 评估</small></h3>
+          <p>① 先备份要玩的存档。② 装 .NET SDK（上游写 8+；当前 <code>Agent/airimayor.Agent.csproj</code> 同时指向 <code>net48;net10.0</code>，建议直接上 .NET 10 SDK）。③ 进游戏 Options → Modding 安装官方 toolchain，确认 <code>CSII_TOOLPATH</code> 已写进用户环境变量。④ <code>dotnet tool install -g dotnet-ilrepack</code>。⑤ 在仓库 <code>Mod/</code> 下 <code>dotnet build</code>（会自动部署到本地 Mods 并构建 UI）。⑥ 读档 → 启用 AIRI Mayor → 只开建设/诊断等保守权限 → 填支持工具调用的模型 key → 先让它干一件小事（划片住宅 / 接一段路），看右下角聊天和 <code>Player.log</code>。</p>
+          <p class="why">成功标准：游戏不崩、面板出现、一次读数据 + 一次写操作都返回正常。达成 → 当晚就能玩。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <div>
+          <h3>兜底与更“我们”：把 CS2MCP 接进 DSH，让我来当大脑 <small>约 0.5–1 小时 · 评估</small></h3>
+          <p>装 .NET SDK → <code>dotnet build CS2MCP.Bridge\CS2MCP.Bridge.csproj -p:GamePath="<CS2_DIR>"</code>（自动部署到 <code>Mods\CS2MCP</code>）→ <code>cd mcp-server &amp;&amp; npm install &amp;&amp; npm run build</code> → 把 <code>node …\mcp-server\dist\index.js</code> 注册成 DSH 的 MCP server。之后你直接跟我说“看看财政”“把这条堵路拓宽”“划片商业区”，我在 DSH 里调用 <code>cs2_*</code> 工具替你办。</p>
+          <p class="why">优点：Apache-2.0、65 工具、12 月还在更新、不需要官方 toolchain；缺点：没有游戏内聊天框，AI 是外部进程；别在 AI 操作时同时手点同一个建造工具。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <div>
+          <h3>要做“我们自己的版本”时：fork，而不是从零写 <small>天级起 · 评估</small></h3>
+          <p>以 AIRI Mayor（Apache-2.0）为底：先把 1.7 兼容和稳定性补齐，再接 DeepSeek 等自家模型、专属人格、长期城市记忆、语音陪聊或第二块屏面板。若只想要“我在 DSH 里指挥 AI 建城”，CS2MCP 本身就是底座，我们只需要写业务层。</p>
+          <p class="why">许可证允许商用/修改，但保留版权与 NOTICE；注意上游 NOTICE 里提到 <code>CreateDefinitions.cs</code> 部分代码源自游戏反编译，适用 Paradox 用户协议——自用无碍，公开分发前要看清楚。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 8. 来源 ===================== -->
+  <section>
+    <div class="sec-head"><span class="sec-num">08</span><h2>来源与核对口径</h2></div>
+    <div class="card">
+      <ul class="sources">
+        <li><b>AIRI Mayor</b>：<a href="https://github.com/proj-airi/airimayor">github.com/proj-airi/airimayor</a> — README、<code>docs/open-work.md</code>、<code>docs/adr/0012,0032,0042,0048,0051</code>、<code>Mod/airimayor.csproj</code>、<code>Mod/Host/ToolCatalog.json</code>（45 项）、<code>Mod/LocaleZhHans.cs</code>；本地浅克隆另在 <code>cs2-feasibility\repos\airimayor</code>（HEAD <code>a26a4d8</code>，2026-12-01）。</li>
+        <li><b>CS2MCP</b>：<a href="https://github.com/LancerComet/cities-skylines-2-mcp/blob/master/README.CHS.md">github.com/LancerComet/cities-skylines-2-mcp（中文 README）</a> — 工具表、构建要求、许可；GitHub API 元数据（59★、推送 2026-12-06）。本地克隆在 <code>cs2-feasibility\repos\cities-skylines-2-mcp</code>。</li>
+        <li><b>Nexus AI Mayor</b>：<a href="https://www.nexusmods.com/citiesskylines2/mods/205">nexusmods.com/citiesskylines2/mods/205</a> — 页面反爬 403，仅引用搜索摘要（“高层次目标 → 实际城建”、Version 3、129 MB）。</li>
+        <li><b>自治桥 + 助手</b>：<a href="https://github.com/Zedas030/cs2-agent-helpers">github.com/Zedas030/cs2-agent-helpers</a>；底层 <a href="https://github.com/FTPAiYT/cities2-agent-bridge-ndc">github.com/FTPAiYT/cities2-agent-bridge-ndc</a>（无 license、19★、最后推送 2026-09-27）。</li>
+        <li><b>Ghostwriter</b>：<a href="https://github.com/williamlang/city-storytelling-mod">github.com/williamlang/city-storytelling-mod</a>；<b>CityLife</b>：<a href="https://github.com/Crystalhihihi/cs2-citylife">github.com/Crystalhihihi/cs2-citylife</a>；<b>ai_licia × CS2</b>：<a href="https://www.getailicia.com/post/bring-your-city-to-life-the-ailicia-cities-skylines-ii-integration">getailicia.com 官方博客</a>。</li>
+        <li><b>1.7.0f1 更新</b>：<a href="https://steamcommunity.com/games/949230/announcements/detail/704412002724873323">Steam 官方公告（2026-12-02）</a>、<a href="https://cs2.paradoxwikis.com/Patch_1.7">Paradox Wiki · Patch 1.7</a>；82% 代码 MOD 兼容率出自社区统计的二手报道（gameslatestnews，2026-12-03），仅供参考。</li>
+        <li><b>本机实测</b>：<code>Cities2.exe</code> 版本信息、<code>%USERPROFILE%\AppData\LocalLow\Colossal Order\Cities Skylines II\version</code>（1.7.0f1 (1452.d68f) [6384.36357]）、Mods 目录、<code>dotnet --info</code>、环境变量、<code><CS2_DIR></code>、<code>Player.log</code>。</li>
+      </ul>
+      <div class="legend">
+        <span><span class="tag t-fact">实测</span> 本机或仓库直接查证</span>
+        <span><span class="tag t-open">公开资料</span> 上游文档 / 网页 / 社区报道</span>
+        <span><span class="tag t-est">评估</span> 本莉的主观判断与量级估计</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">调研日期 2026-12-21 · 调研范围：公开网页 + GitHub 仓库实测 · 报告作者：大肥鱼 / 本莉 · 所有链接均为外部公开地址</div>
+</footer>
+</body>
+</html>

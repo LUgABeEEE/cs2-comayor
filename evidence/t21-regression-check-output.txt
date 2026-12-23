@@ -1,0 +1,57 @@
+== A. Source assertions ==
+PASS A1 reverse block present :: chars=1019
+PASS A2 reverse BFS seeds from target set tn
+PASS A3 reverse BFS checks arrival at source set sn
+PASS A4 reverse BFS walks OUT arcs from target (not inArcs from target)
+PASS A5 inArcs no longer exists in FreightProbe.cs
+PASS A6 one_way_against_route branch still sets reachable=false
+PASS A7 unknown-direction branch still returns null
+PASS A8 confidence/native flags unchanged
+PASS A9 existingCargoTrainLinesInService no longer literal 0
+PASS A10 existingCargoTrainLinesInService assigned from parameter
+PASS A11 probe signature accepts int? existingCargoTrainLines
+PASS A12 Freight.cs derives count from cargoRouteCounts[train] guarded by lines array presence
+PASS A13 Freight.cs passes count into probe
+PASS A14 probe exposes source + unavailable reason fields
+PASS A15 Services excluded list no longer gated on MaxWorkers-missing only
+PASS A16 Services excluded reasons cover missing Employee buffer
+PASS A17 Services excluded reasons cover missing WorkProvider
+PASS A18 Services excluded reasons cover both missing
+PASS A19 staffCoverage exposes employee-only/max-only counts + excludedStaffSubset
+
+== B. Rail directed-graph model (DiagProbePair logic) ==
+PASS B1 forward one-way same-edge A->B: reachable true hops 0 (shared endpoint nodes) :: {'reachable': True, 'hops': 0, 'reasons': [], 'undirected': True, 'forward_reach': True, 'reverse_reach': True, 'start_unknown': False, 'target_unknown': False}
+PASS B2 V1-F1 reverse one-way (start X->B, target A->Y, mid A->B): reachable false + one_way_against_route (NOT switch...) :: {'reachable': False, 'hops': None, 'reasons': ['one_way_against_route', 'native_unknown'], 'undirected': True, 'forward_reach': False, 'reverse_reach': True, 'start_unknown': False, 'target_unknown': False}
+PASS B3 chain A->B->C->D: AB to CD forward reachable true hops 1 :: {'reachable': True, 'hops': 1, 'reasons': [], 'undirected': True, 'forward_reach': True, 'reverse_reach': False, 'start_unknown': False, 'target_unknown': False}
+PASS B4 chain reverse CD to AB: false + one_way_against_route :: {'reachable': False, 'hops': None, 'reasons': ['one_way_against_route', 'native_unknown'], 'undirected': True, 'forward_reach': False, 'reverse_reach': True, 'start_unknown': False, 'target_unknown': False}
+PASS B5 invert-only same edge trivial true (both endpoints in both sets) :: {'reachable': True, 'hops': 0, 'reasons': [], 'undirected': True, 'forward_reach': True, 'reverse_reach': True, 'start_unknown': False, 'target_unknown': False}
+PASS B6 backward(Invert)-only arcs: reverse direction only => one_way_against_route :: {'reachable': False, 'hops': None, 'reasons': ['one_way_against_route', 'native_unknown'], 'undirected': True, 'forward_reach': False, 'reverse_reach': True, 'start_unknown': False, 'target_unknown': False}
+PASS B7 twoway same edge: true both directions :: {'reachable': True, 'hops': 0, 'reasons': [], 'undirected': True, 'forward_reach': True, 'reverse_reach': True, 'start_unknown': False, 'target_unknown': False}
+PASS B8 twoway chain reverse CD to AB: true hops 1 :: {'reachable': True, 'hops': 1, 'reasons': [], 'undirected': True, 'forward_reach': True, 'reverse_reach': True, 'start_unknown': False, 'target_unknown': False}
+PASS B9 disconnected: false + line_break_gap :: {'reachable': False, 'hops': None, 'reasons': ['line_break_gap', 'native_unknown'], 'undirected': False, 'forward_reach': False, 'reverse_reach': False, 'start_unknown': False, 'target_unknown': False}
+PASS B10 unknown direction edges (disjoint stops, connected): null + direction_unknown_edges_on_path (never guessed) :: {'reachable': None, 'hops': None, 'reasons': ['direction_unknown_edges_on_path', 'native_unknown'], 'undirected': True, 'forward_reach': False, 'reverse_reach': False, 'start_unknown': True, 'target_unknown': True}
+PASS B11 mixed known/unknown connected (disjoint stops): null + direction_unknown_edges_on_path :: {'reachable': None, 'hops': None, 'reasons': ['direction_unknown_edges_on_path', 'native_unknown'], 'undirected': True, 'forward_reach': False, 'reverse_reach': False, 'start_unknown': True, 'target_unknown': True}
+PASS B12 sink pattern (no permitted directed path either way): false + switch_no_turn_or_direction_conflict :: {'reachable': False, 'hops': None, 'reasons': ['switch_no_turn_or_direction_conflict', 'native_unknown'], 'undirected': True, 'forward_reach': False, 'reverse_reach': False, 'start_unknown': False, 'target_unknown': False}
+PASS B13 reverse reachable still wins over unknown-direction fallback (one_way_against_route) :: {'reachable': False, 'hops': None, 'reasons': ['one_way_against_route', 'native_unknown'], 'undirected': True, 'forward_reach': False, 'reverse_reach': True, 'start_unknown': False, 'target_unknown': True}
+-- exhaustive sweep (4-node chain, 4^3 direction configurations x all ordered edge pairs) --
+PASS B14 exhaustive sweep has zero invariant violations :: violations=0 first=[]
+PASS B15 exhaustive sweep exercises one_way_against_route (>0 hits) :: hits=32
+PASS B16 chain sweep exercises true / one_way_against_route / direction_unknown outcomes, no unexpected code :: {'true': 512, 'line_break_gap': 0, 'one_way_against_route': 32, 'direction_unknown_edges_on_path': 32, 'switch_no_turn_or_direction_conflict': 0}
+
+== C. Services staffed-subset aggregation model ==
+PASS C1 t17 deathcare fixture: 676/676/100.0, 40 matched, excluded 2 ruins, subset complete :: {'workers': 676, 'maxWorkers': 676, 'staffedPercent': 100.0, 'staffMatched': 40, 'staffSubsetComplete': True} excluded=2
+PASS C2 V1-F3 maxWorkers-only building listed in excluded with missing_Employee_buffer; workers not zero-filled :: {'workers': 5, 'maxWorkers': 15, 'staffedPercent': 33.33, 'staffMatched': 1, 'staffSubsetComplete': False, 'excluded': [{'name': 'maxOnly10', 'hasEmployeeBuffer': False, 'employees': None, 'hasMaxWorkers': True, 'maxWorkers': 10, 'reason': 'missing_Employee_buffer'}], 'buildingsWithStaffData': 1, 'buildingsWithMaxWorkers': 2, 'employeesOnly': 0, 'maxWorkersOnly': 1, 'noData': 0}
+PASS C3 employees-only building listed in excluded with missing_WorkProvider; not silently dropped :: {'workers': 12, 'maxWorkers': 5, 'staffedPercent': 240.0, 'staffMatched': 1, 'staffSubsetComplete': False, 'excluded': [{'name': 'empOnly7', 'hasEmployeeBuffer': True, 'employees': 7, 'hasMaxWorkers': False, 'maxWorkers': None, 'reason': 'missing_WorkProvider_m_MaxWorkers'}], 'buildingsWithStaffData': 2, 'buildingsWithMaxWorkers': 1, 'employeesOnly': 1, 'maxWorkersOnly': 0, 'noData': 0}
+PASS C4 mixed staff data: all three excluded buildings listed exactly once with distinct reasons :: {'workers': 12, 'maxWorkers': 15, 'staffedPercent': 80.0, 'staffMatched': 1, 'staffSubsetComplete': False, 'excluded': [{'name': 'maxOnly', 'hasEmployeeBuffer': False, 'employees': None, 'hasMaxWorkers': True, 'maxWorkers': 10, 'reason': 'missing_Employee_buffer'}, {'name': 'empOnly', 'hasEmployeeBuffer': True, 'employees': 7, 'hasMaxWorkers': False, 'maxWorkers': None, 'reason': 'missing_WorkProvider_m_MaxWorkers'}, {'name': 'bothMissing', 'hasEmployeeBuffer': False, 'employees': None, 'hasMaxWorkers': False, 'maxWorkers': None, 'reason': 'missing_Employee_buffer_and_WorkProvider_m_MaxWorkers'}], 'buildingsWithStaffData': 2, 'buildingsWithMaxWorkers': 2, 'employeesOnly': 1, 'maxWorkersOnly': 1, 'noData': 1}
+PASS C5 no staff data at all: workers/maxWorkers/staffedPercent null, both listed, subset not complete :: {'workers': None, 'maxWorkers': None, 'staffedPercent': None, 'staffMatched': 0, 'staffSubsetComplete': False, 'excluded': [{'name': 'r1', 'hasEmployeeBuffer': False, 'employees': None, 'hasMaxWorkers': False, 'maxWorkers': None, 'reason': 'missing_Employee_buffer_and_WorkProvider_m_MaxWorkers'}, {'name': 'r2', 'hasEmployeeBuffer': False, 'employees': None, 'hasMaxWorkers': False, 'maxWorkers': None, 'reason': 'missing_Employee_buffer_and_WorkProvider_m_MaxWorkers'}], 'buildingsWithStaffData': 0, 'buildingsWithMaxWorkers': 0, 'employeesOnly': 0, 'maxWorkersOnly': 0, 'noData': 2}
+
+== D. existingCargoTrainLinesInService model ==
+PASS D1 no cargo train line -> 0 with source, no unavailable reason :: value=0
+PASS D2 one cargo train line -> field is 1 (not hardcoded 0) :: value=1
+PASS D3 three cargo train lines -> field is 3 :: value=3
+PASS D4 lines array absent -> null + unavailable reason (never fake 0) :: value=None
+PASS D5 train key absent -> null + unavailable reason :: value=None
+
+== Summary ==
+checks 45 total, 45 passed, 0 failed; observations 1
+OBS exhaustive sweep categories: {'true': 512, 'line_break_gap': 0, 'one_way_against_route': 32, 'direction_unknown_edges_on_path': 32, 'switch_no_turn_or_direction_conflict': 0}; one_way_against_route hits=32
