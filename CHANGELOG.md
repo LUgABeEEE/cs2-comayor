@@ -2,6 +2,33 @@
 
 All notable changes to this project are documented here. Dates are in Asia/Shanghai local time. This is the first public source release; earlier work happened in a private working tree and is summarized under “Pre-existing in this release”.
 
+## [0.9.1-beta.1] — 2026-12-23 — CI, contributor docs & release hygiene (prerelease)
+
+**Release type:** GitHub prerelease, source-only. The bridge/runtime source and reviewed t26 build snapshot are unchanged from `v0.9.0`; this beta packages stronger repository CI and contributor/security/support/architecture documentation. It does not claim any new live-tested game operation.
+
+### Added
+
+- [`tools/check_release_hygiene.py`](tools/check_release_hygiene.py): a standard-library, locally runnable release check for:
+  - the root **MITNC-1.0** markers (`MIT + NO CLAUDE License`, SPDX `LicenseRef-MITNC-1.0`) and required docs;
+  - the embedded `cs2mcp/mod-adapter-manifest-v1` structure, exact adapter set, pinned tested Mod versions and SHA-256/format guards;
+  - local links across every tracked Markdown file;
+  - tracked-file hygiene: forbidden binary/archive/log suffixes, oversized/empty files and selected high-confidence secrets/private-account patterns.
+- CI workflow now also triggers on `v*` tags; the hygiene job runs the script and verifies that a tagged release has a matching `CHANGELOG.md` version heading.
+- Contributor on-ramp documents: [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [SUPPORT.md](SUPPORT.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [docs/BETA-TESTING.md](docs/BETA-TESTING.md).
+- README beta-channel banner, updated documentation index and accurate CI job description.
+
+### Changed
+
+- Helper byte-compilation in CI also checks the hygiene tool; Windows Python 3.10/3.13 offline helper matrix remains in place.
+- Required-doc and Markdown-link checks moved from an inline workflow script into a reusable local tool; coverage now includes all tracked Markdown files and contributor docs.
+- The final `v0.9.0` release record is preserved; this pre-release is published as a GitHub **prerelease**, not as the latest stable release.
+
+### Not changed / explicitly not included
+
+- No changes to `bridge/` or `helpers/` runtime logic, no new routes, no new live write verification.
+- `/mods/contracts` remains diagnostic-only (`enforcement.active=false`, real TTE/Fiscal `unverified`, `supported=0`); `/power/line/precheck` remains approximate (`nativeValidated=false`).
+- No DLL/PDB/game assets, saves, third-party Mods or raw logs are attached; old private history is not part of this repository.
+
 ## [0.9.0] — 2026-12-23 — Rail Surgeon & Mod Contracts (initial public source release)
 
 **Release label:** `v0.9.0` (the bridge `/ping` version is `0.9.0`; assembly informational version in the reviewed build is `0.4.0+a14c8be…`). **Final reviewed build:** `CS2MCP.dll` `D0F81E225C8386112C247ECCA5ED18EB394DE41A9C5023CB4E29E0F51C83BF4D` (1,859,072 B) / `CS2MCP.pdb` `0CD70E03…18A6`, game `1.7.0f1 (1452.d68f) [6384.36357]` Windows/Steam. The reviewed bytes are a historical build snapshot; this source-only release was published from a fresh single-root-commit history as recorded in [docs/OPEN-SOURCE-RELEASE-CHECKLIST.md](docs/OPEN-SOURCE-RELEASE-CHECKLIST.md). Rebuild hashes and reproduction caveats are recorded there.

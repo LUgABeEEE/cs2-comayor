@@ -5,6 +5,8 @@
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Game 1.7.0f1](https://img.shields.io/badge/Cities%3A%20Skylines%20II-1.7.0f1-4B9CD3)
 
+> **Beta channel:** [`v0.9.1-beta.1`](https://github.com/LUgABeEEE/cs2-comayor/releases/tag/v0.9.1-beta.1) is a **source-only prerelease** adding the repository-hygiene CI and contributor/security/support/architecture documentation on top of the reviewed `v0.9.0` runtime source. No bridge gameplay or write behavior was expanded in this beta. See [docs/BETA-TESTING.md](docs/BETA-TESTING.md); the latest stable source release remains [v0.9.0](https://github.com/LUgABeEEE/cs2-comayor/releases/tag/v0.9.0).
+
 **CS2 Co-Mayor is a human-in-the-loop AI co-mayor toolkit for Cities: Skylines II: a locally built operations bridge (a source fork of CS2MCP), an optional Python helper suite, read-only city diagnostics, and the Rail Surgeon precision-rail workbench.**
 
 > **What this release is — and what it is not.** This repository is a **public source release under MITNC-1.0** (a source-available, non-OSI license; see [License](#license--credits)). It is **not** an official CS2 product and has been end-to-end verified **only on Cities: Skylines II 1.7.0f1 (1452.d68f) [6384.36357] on Windows/Steam**. Read the verified-status table below before relying on any route. Plans, proposals and diagnostics are not implemented enforcement.
@@ -300,7 +302,12 @@ The manifest is embedded read-only in the built bridge DLL (`CS2MCP.mod-adapter-
 
 ## Documentation, evidence & release index
 
-- [CHANGELOG.md](CHANGELOG.md) — initial public release notes and evidence links
+- [CONTRIBUTING.md](CONTRIBUTING.md) — development setup, safety/provenance rules, tests and PR expectations
+- [SECURITY.md](SECURITY.md) — private vulnerability reporting, in/out-of-scope and safe-research rules
+- [SUPPORT.md](SUPPORT.md) — where to look first and what redacted information to include
+- [ARCHITECTURE.md](ARCHITECTURE.md) — runtime layers, capability tiers, guarded rail-node edit and trust boundaries
+- [docs/BETA-TESTING.md](docs/BETA-TESTING.md) — beta-channel scope and safe test recipe
+- [CHANGELOG.md](CHANGELOG.md) — stable and beta release notes with evidence links
 - [docs/OPEN-SOURCE-RELEASE-CHECKLIST.md](docs/OPEN-SOURCE-RELEASE-CHECKLIST.md) — final release record: verified hashes, t28 hygiene/license audit, clean-history publication and rebuild caveats
 - [docs/API-REFERENCE.md](docs/API-REFERENCE.md) — API by read/write, dryRun/confirm and nativeValidated notes
 - [docs/MOD-ADAPTER-CONTRACTS.md](docs/MOD-ADAPTER-CONTRACTS.md) — versioned Mod contract documentation
@@ -319,10 +326,10 @@ The manifest is embedded read-only in the built bridge DLL (`CS2MCP.mod-adapter-
 
 ## Continuous integration
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pushes and pull requests:
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pushes/PRs to `main`, on version tags `v*`, and by manual dispatch:
 
-- **python-helpers** on `windows-latest`: Python 3.10 and 3.13; byte-compiles `helpers/`; runs the full offline fake-bridge test suite (`python -m unittest discover -s helpers/tests -v`, 191 tests — no game, no network beyond loopback fake bridges).
-- **docs** on `ubuntu-latest`: checks the root MITNC license markers and required docs (README, THIRD_PARTY_NOTICES, PLAYBOOK, helpers README, CHANGELOG, API reference, Mod contracts, release checklist), and checks local Markdown links in README/CHANGELOG and the new docs resolve.
+- **repository-hygiene** on `ubuntu-latest`: runs [`tools/check_release_hygiene.py`](tools/check_release_hygiene.py), a local-runnable stdlib check for the MITNC-1.0 root license markers, required docs, complete local Markdown links, reviewed Mod-adapter manifest shape/exact tested versions/SHA-256 format, and tracked-file hygiene (no binary/archive/log suffixes, no oversized files, no selected high-confidence secrets or private account identifiers). On `v*` tags it also verifies a matching `## [x.y.z...]` heading in CHANGELOG.
+- **python-helpers** on `windows-latest`: Python 3.10 and 3.13; byte-compiles `helpers/` and the hygiene checker; runs the full offline fake-bridge suite (`python -m unittest discover -s helpers/tests -v`, 191 tests — no game and no network beyond loopback fake bridges).
 
 The C# bridge is **not** compiled in hosted CI because it needs the game's managed DLLs (`Game.dll` etc.) from a licensed local game installation. Build it locally with the command above; PRs touching `bridge/` should include a local `SkipDeploy=true` build result (0 warnings / 0 errors) and read-only smoke evidence. Dependabot keeps GitHub Actions versions current ([`.github/dependabot.yml`](.github/dependabot.yml)).
 

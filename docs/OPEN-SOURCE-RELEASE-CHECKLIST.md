@@ -1,8 +1,15 @@
-# Open-source release record — v0.9.0 (2026-12-23)
+# Open-source release record — v0.9.0 / v0.9.1-beta.1 (2026-12-23)
 
 > **Status: RELEASED as a clean, source-only snapshot.** Independent audit t28 passed the cleaned worktree. The public `LUgABeEEE/cs2-comayor` repository was then initialized as a **new, single-root-commit history** from the audited files only. The previous private repository was renamed to `LUgABeEEE/cs2-comayor-private-archive` and keeps its old history private; none of those commits, tags, objects or reflogs were pushed to the new public repository.
 >
 > This record supersedes the pre-publication status notes written during t23/t27. Historical failures (t14 F1, t21 G1, t24 privacy/history findings) are retained where they explain the verified final result.
+
+## Beta prerelease follow-up — v0.9.1-beta.1
+
+- **Scope:** source-only GitHub **prerelease**; runtime/bridge/helpers logic remains the reviewed `v0.9.0` source. No new game-operation claim or live write test is introduced.
+- **Additions:** repository-hygiene checker (`tools/check_release_hygiene.py`), enhanced CI on branches/PRs/`v*` tags, contributor/security/support/architecture/beta-testing docs, README beta banner and CHANGELOG entry.
+- **CI gate:** repository hygiene validates MITNC markers, required docs, every tracked Markdown local link, reviewed Mod manifest structure/pins and tracked-file hygiene; Windows Python 3.10/3.13 offline helper suites remain. A tagged run additionally requires a matching CHANGELOG version heading.
+- **License:** root MITNC-1.0 and upstream CS2MCP Apache-2.0 notices are unchanged.
 
 ## 1. Release identity and reviewed bytes
 
